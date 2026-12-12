@@ -21,4 +21,24 @@ Serve come base per la sezione "Learning" del README.
 - Senza la foto, il codice cerca ancora `hymym.jpg` in due punti (sfondo e facce del gioco/quiz). Il sito non si rompe (sfondo giallo, pallina gialla con l'iniziale), ma va sistemato al passo successivo usando le immagini di `/shows/{id}/cast`.
 
 ### Domande
-- Cosa dicono i termini di TVmaze sull'uso delle immagini? (da verificare)
+- Cosa dicono i termini di TVmaze sull'uso delle immagini? → risposta sotto.
+
+## 2026-12-12 – Facce del gioco dalle immagini del cast
+
+### Cosa ho imparato
+- I termini di TVmaze: i **dati** dell'API sono CC BY-SA (si usano liberamente citando TVmaze con un link). Sulle **immagini** dicono solo che si possono collegare direttamente al loro server ("hotlink") e che TVmaze non rivendica il copyright delle immagini caricate dagli utenti. Quindi il copyright delle foto resta ai proprietari (spesso lo studio della serie).
+- `/shows/{id}/cast` restituisce una lista di attori; ognuno ha `person` (l'attore) e `character` (il personaggio), ciascuno con un'immagine. Ho usato l'immagine del **personaggio**.
+- `?.` (optional chaining): legge una proprietà solo se quella prima esiste, così il codice non va in errore se manca un dato.
+- `ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)`: prende un rettangolo dell'immagine (s = source) e lo disegna nel canvas (d = destination). Con `clip()` su un cerchio diventa una faccia rotonda.
+- Un'immagine si carica in modo asincrono: si disegna solo dopo l'evento `onload`.
+
+### Decisioni e perché
+- **Hotlink invece di salvare le foto**: nessuna immagine protetta finisce nel repository; TVmaze permette esplicitamente il collegamento diretto.
+- **Attribuzione** vicino alle facce (scelta della pallina e risultato del quiz), non solo nella guida agli episodi.
+- **Riserva**: se TVmaze non risponde o manca un'immagine, resta la pallina gialla con l'iniziale.
+
+### Problemi incontrati
+- Le coordinate del vecchio ritaglio valevano solo per la foto di gruppo. Le immagini TVmaze sono ritratti verticali (210×295): ho guardato dove sta il viso (al centro, circa a 1/3 dell'altezza) e ho usato quelle proporzioni per tutti.
+
+### Limite che resta
+- Le foto mostrano comunque gli attori e il loro copyright non è di TVmaze: lo dichiaro nel README.

@@ -459,6 +459,7 @@
 
   .credit { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 50px; }
   .credit a { color: var(--yellow); }
+  .credit.near { margin-top: 18px; }   /* same credit line, closer to the content above */
 
   @media (max-width: 640px) {
     .show { grid-template-columns: 1fr; }
@@ -550,6 +551,7 @@
         <div class="row">
           <button id="qzAgain" class="btn">Take it again</button>
         </div>
+        <p class="credit near">Character image from <a href="https://www.tvmaze.com/shows/171/how-i-met-your-mother" target="_blank" rel="noopener">TVmaze</a>.</p>
       </div>
       <button class="btn back" data-close="quiz">&larr; Back</button>
     </div>
@@ -685,6 +687,7 @@
       <h2>Choose your ball</h2>
       <p>Who's gonna break all the bricks?</p>
       <div class="chars" id="chars"></div>
+      <p class="credit near">Character images from <a href="https://www.tvmaze.com/shows/171/how-i-met-your-mother" target="_blank" rel="noopener">TVmaze</a>.</p>
     </div>
 
     <div id="arena">
@@ -1044,19 +1047,32 @@
   /* ------------------------------------------------------------------
      6. THE GAME: brick breaker with a character's face as the ball
      ------------------------------------------------------------------ */
-  // The faces are cut, while the page runs, from your own photo in the folder.
-  // x, y = centre of each face, r = radius, as fractions of the photo's width/height.
+  // The faces are the character images from the TVmaze API (/shows/{id}/cast).
+  // No photo is stored in this folder: the browser loads them from TVmaze's server.
+  // img stays null until the picture has arrived (or if it never does).
   const CHARS = [
-    { name: "Barney",   x: .193, y: .250, r: .115 },
-    { name: "Robin",    x: .353, y: .325, r: .110 },
-    { name: "Ted",      x: .513, y: .275, r: .110 },
-    { name: "Lily",     x: .650, y: .335, r: .110 },
-    { name: "Marshall", x: .807, y: .295, r: .110 },
+    { name: "Barney",   img: null },
+    { name: "Robin",    img: null },
+    { name: "Ted",      img: null },
+    { name: "Lily",     img: null },
+    { name: "Marshall", img: null },
   ];
-  const photo = new Image();
-  let photoOk = false;
-  photo.onload = () => { photoOk = true; drawPickFaces(); };
-  photo.src = "hymym.jpg";
+
+  // Step A: find the show id. Step B: get the cast. Step C: load each picture.
+  async function loadCastFaces() {
+    const show = await getJSON(`${API}/singlesearch/shows?q=${encodeURIComponent(SHOW_NAME)}`);
+    const cast = await getJSON(`${API}/shows/${show.id}/cast`);
+    CHARS.forEach(ch => {
+      // e.g. "Barney" matches the character "Barney Stinson"
+      const entry = cast.find(c => c.character?.name?.startsWith(ch.name));
+      const url = entry?.character?.image?.medium;
+      if (!url) return;                      // no picture: keep the yellow ball
+      const pic = new Image();
+      pic.onload = () => { ch.img = pic; drawPickFaces(); };
+      pic.src = url;
+    });
+  }
+  loadCastFaces().catch(() => {});           // if TVmaze is offline, the yellow balls stay
 
   // draw one face, cropped round, at (cx, cy) with radius rad
   function drawFace(ctx, ch, cx, cy, rad, angle = 0) {
@@ -1065,9 +1081,11 @@
     ctx.translate(cx, cy);
     ctx.rotate(angle);
     ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.clip();
-    if (photoOk) {
-      const W = photo.naturalWidth, H = photo.naturalHeight, s = ch.r * H;
-      ctx.drawImage(photo, ch.x * W - s, ch.y * H - s, s * 2, s * 2, -rad, -rad, rad * 2, rad * 2);
+    if (ch.img) {
+      // TVmaze pictures are portraits: the face is near the middle, about 1/3 from the top.
+      // Cut a square around it (half-side s) and stretch it into the circle.
+      const W = ch.img.naturalWidth, H = ch.img.naturalHeight, s = W * .42;
+      ctx.drawImage(ch.img, W * .48 - s, H * .37 - s, s * 2, s * 2, -rad, -rad, rad * 2, rad * 2);
     } else {
       // no photo found: yellow ball with the initial
       ctx.fillStyle = "#FFE600"; ctx.fillRect(-rad, -rad, rad * 2, rad * 2);
