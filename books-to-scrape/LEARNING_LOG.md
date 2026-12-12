@@ -118,3 +118,14 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - App solo in locale: è pensata per uso personale; anche se i dati sono pubblici, non c'è motivo di renderla visibile agli altri sulla rete.
 - Nel README ho aggiunto che il progetto dipende dal sito: se books.toscrape.com fosse offline, il database non si potrebbe creare.
 - User-Agent lasciato com'è (nessuna azione).
+
+## 2026-12-12 – Controllo finale
+
+### Cosa ho imparato
+- In SQL, dentro `LIKE`, `%` vuol dire "qualsiasi testo" e `_` "qualsiasi carattere". Se l'utente li scrive nella ricerca, vanno "escapati" (con `\` davanti e `ESCAPE '\'`), altrimenti cercare `_` trovava tutti i 1000 libri. È lo stesso concetto di `esc()` nel progetto 3: un carattere speciale va trasformato in un carattere normale.
+- Claude ha confrontato i risultati della ricerca con un conteggio esatto fatto direttamente sul database: ora coincidono.
+
+### Decisioni e perché
+- Corretto il numero di pagine lette dallo scraper: 81, non "circa 75" (era una stima).
+- Il grafico mostra sempre tutto il database, anche quando filtro: il titolo ora lo dice, per non confondere.
+- Non ho aggiunto i nuovi tentativi per gli errori del server (codici 500): utile ma non necessario.

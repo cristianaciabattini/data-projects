@@ -86,12 +86,15 @@ def get_price_range():
 
 def search_books(title="", category=None, min_price=0, max_price=1000, min_rating=1):
     """Return the books that match the filters, as a table (pandas DataFrame)."""
+    # In LIKE, % means "any text" and _ means "any character". If the user types them,
+    # put a \ in front so that SQL reads them as normal characters (ESCAPE '\').
+    safe_title = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     sql = """
         SELECT title, category, price, rating, book_url
         FROM books
-        WHERE title LIKE ? AND price BETWEEN ? AND ? AND rating >= ?
+        WHERE title LIKE ? ESCAPE '\\' AND price BETWEEN ? AND ? AND rating >= ?
     """
-    params = [f"%{title}%", min_price, max_price, min_rating]   # % means "anything before/after"
+    params = [f"%{safe_title}%", min_price, max_price, min_rating]   # %...% = anywhere in the title
     if category:                                                # no category = all categories
         sql += " AND category = ?"
         params.append(category)
