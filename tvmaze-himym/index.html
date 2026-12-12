@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suit Up — HIMYM Episode Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,800&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --yellow: #FFE600;
+    --ink: #111;
+    --card: rgba(18, 18, 22, .82);
+    --line: rgba(255, 255, 255, .12);
+    --muted: rgba(255, 255, 255, .65);
+  }
+
+  html, body { min-height: 100%; }
+
+  body {
+    /* Background photo: keep hymym.jpg in the same folder as this file */
+    background: var(--yellow) url("hymym.jpg") center 25% / cover no-repeat fixed;
+    font-family: "Montserrat", sans-serif;
+    color: #fff;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    /* darker at the bottom, where the text sits, so the faces stay clear */
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.8) 100%);
+    transition: background .6s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body.catalog::before { background: rgba(0,0,0,.72); }
+
+  /* ================= LANDING ================= */
+  #landing {
+    position: relative; z-index: 2;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    gap: 24px; text-align: center; padding: 0 20px 9vh;
+    transition: opacity .5s ease;
+  }
+  #landing.hide { opacity: 0; pointer-events: none; }
+
+  h1 {
+    font-family: "Playfair Display", serif; font-style: italic; font-weight: 800;
+    font-size: clamp(1.8rem, 4.5vw, 3.4rem); line-height: 1.15;
+    text-shadow: 0 3px 18px rgba(0,0,0,.7);
+  }
+  h1 span { color: var(--yellow); }
+
+  .btn {
+    font-family: "Montserrat", sans-serif; font-weight: 800;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink); background: var(--yellow);
+    border: 3px solid var(--ink); border-radius: 999px; cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .buttons { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
+  .big {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    padding: 18px 44px;
+    box-shadow: 0 8px 0 var(--ink), 0 14px 30px rgba(0,0,0,.45);
+  }
+  .big:hover  { transform: translateY(-3px); box-shadow: 0 11px 0 var(--ink), 0 18px 34px rgba(0,0,0,.5); }
+  .big:active { transform: translateY(6px);  box-shadow: 0 2px 0 var(--ink), 0 6px 14px rgba(0,0,0,.4); }
+  .big:disabled { cursor: default; }
+
+  .record {
+    font-weight: 800; font-size: clamp(.9rem, 1.6vw, 1.1rem);
+    letter-spacing: .08em; text-transform: uppercase;
+    background: rgba(0,0,0,.55); border: 2px solid var(--yellow);
+    padding: 8px 20px; border-radius: 999px;
+  }
+  .record b { color: var(--yellow); font-size: 1.15em; }
+
+  /* ================= RULE BANNER (top of the landing) ================= */
+  #ruleBanner {
+    margin: 4vh auto auto;   /* sits at the top; the rest stays at the bottom */
+    width: min(90vw, 760px);
+    background: rgba(0,0,0,.6); border: 2px solid var(--yellow); border-radius: 20px;
+    padding: 14px 24px; backdrop-filter: blur(4px);
+    animation: dropIn .6s ease;
+  }
+  #ruleBanner small { display: block; color: var(--yellow); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; margin-bottom: 6px; }
+  #ruleBanner p { font-family: "Playfair Display", serif; font-style: italic; font-weight: 800; font-size: clamp(1rem, 2.2vw, 1.35rem); line-height: 1.35; }
+  #ruleBanner span { display: block; margin-top: 6px; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  #landing { padding-top: 20px; }
+
+  @media (max-width: 640px) {
+    .buttons { gap: 14px; }
+    .big { font-size: .9rem; padding: 13px 26px; box-shadow: 0 6px 0 var(--ink), 0 10px 20px rgba(0,0,0,.45); }
+    h1 { font-size: 1.6rem; }
+  }
+
+  /* ================= SHARED OVERLAYS (Legendary? and quiz) ================= */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20; overflow-y: auto;
+    background: radial-gradient(circle at center, rgba(20,20,30,.93), rgba(5,5,10,.97));
+    display: none; align-items: center; justify-content: center; padding: 24px 18px;
+    opacity: 0; transition: opacity .5s ease;
+  }
+  .overlay.show { display: flex; }
+  .overlay.visible { opacity: 1; }
+  .panel {
+    width: min(92vw, 720px); margin: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center;
+  }
+  .step { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .step[hidden] { display: none; }
+  .kicker { color: var(--yellow); font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; }
+  .panel h2 {
+    font-family: "Playfair Display", serif; font-style: italic; font-weight: 800;
+    font-size: clamp(1.7rem, 4.5vw, 3rem); line-height: 1.2;
+  }
+  .panel h2 span { color: var(--yellow); }
+  .sub { color: var(--muted); }
+  .panel .btn { font-size: .8rem; padding: 12px 22px; box-shadow: 0 4px 0 var(--ink); }
+  .panel .back { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); box-shadow: none; }
+  .panel .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+  .ask { width: 100%; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .ask input {
+    flex: 1 1 320px; min-width: 0;
+    font-family: inherit; font-size: 1rem; color: #fff;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(255,230,0,.6); border-radius: 999px;
+    padding: 14px 22px; outline: none;
+  }
+  .ask input:focus { border-color: var(--yellow); background: rgba(255,255,255,.12); }
+  .ask input::placeholder { color: rgba(255,255,255,.45); }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
+
+  #bigUmbrella { width: 170px; height: 170px; animation: think 1.1s ease-in-out infinite; transform-origin: 50% 45%; }
+  @keyframes think {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  .thinking { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--yellow); animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: .4; } to { opacity: 1; } }
+  .asked { color: var(--muted); font-style: italic; }
+  .verdict-yes { color: var(--yellow); text-shadow: 0 0 30px rgba(255,230,0,.45); }
+  .verdict-no  { color: #ff6b6b; }
+  .comment { font-size: clamp(1rem, 2.2vw, 1.2rem); line-height: 1.6; max-width: 60ch; }
+
+  .answers { width: 100%; display: grid; gap: 12px; margin-top: 6px; }
+  .answer {
+    font-family: inherit; font-size: 1rem; font-weight: 600; text-align: left; line-height: 1.4;
+    color: #fff; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.15);
+    border-radius: 16px; padding: 14px 18px; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .answer:hover { background: rgba(255,230,0,.12); border-color: var(--yellow); transform: translateX(4px); }
+  #qzFace { width: 160px; height: 160px; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+
+  .overlay.top { z-index: 30; }
+  .err { color: #ff6b6b; font-weight: 600; min-height: 1.2em; }
+  .small { font-size: .8rem; }
+
+  /* "create your avatar" tile in the game picker */
+  .char.add .plus {
+    width: 110px; height: 110px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; font-weight: 800; color: var(--yellow);
+    border: 3px dashed var(--yellow); background: rgba(255,230,0,.06);
+  }
+
+  /* ---------- avatar maker ---------- */
+  .maker { width: 100%; display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  #avPreview { width: 180px; height: 180px; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,.6); flex-shrink: 0; }
+  .opts { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .opt { display: flex; flex-direction: column; gap: 6px; }
+  .opt > span { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .field {
+    font-family: inherit; font-size: 1rem; color: #fff;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(255,230,0,.6); border-radius: 12px;
+    padding: 10px 14px; outline: none;
+  }
+  .field:focus { border-color: var(--yellow); }
+  .swatches, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; outline: 2px solid rgba(255,255,255,.25); }
+  .swatch.on { border-color: #111; outline: 3px solid var(--yellow); }
+  .chip {
+    font-family: inherit; font-size: .8rem; font-weight: 600; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .chip.on { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 800; }
+
+  /* ---------- slap bet ---------- */
+  .namechips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 10px; }
+  .namechip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--yellow); color: var(--ink); font-weight: 800;
+    padding: 8px 8px 8px 16px; border-radius: 999px;
+  }
+  .namechip.saved::before { content: "★"; }
+  .namechip button { border: none; background: var(--ink); color: var(--yellow); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-weight: 800; line-height: 1; }
+  .regulars { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .regulars small { color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .duel { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+  .who { display: flex; flex-direction: column; gap: 6px; }
+  .who small { color: var(--muted); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .7rem; }
+  .who b {
+    font-family: "Playfair Display", serif; font-style: italic; font-size: clamp(1.4rem, 4vw, 2.4rem);
+    background: rgba(255,255,255,.07); border: 2px solid rgba(255,230,0,.5); border-radius: 16px; padding: 14px 10px;
+    min-height: 1.6em; word-break: break-word;
+  }
+  .hand { font-size: clamp(2.4rem, 7vw, 4rem); }
+  .hand.swing { animation: swing .5s cubic-bezier(.5,-0.4,.6,1.4); }
+  @keyframes swing {
+    0% { transform: translateX(-60px) rotate(-40deg); }
+    70% { transform: translateX(70px) rotate(25deg) scale(1.3); }
+    100% { transform: translateX(0) rotate(0); }
+  }
+  .bang {
+    font-family: "Montserrat", sans-serif; font-weight: 800; font-size: clamp(3rem, 12vw, 6rem);
+    color: var(--yellow); -webkit-text-stroke: 3px var(--ink); letter-spacing: .05em;
+    text-shadow: 6px 6px 0 #ff4d6d; animation: bang .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  .bang[hidden] { display: none; }
+  @keyframes bang { from { transform: scale(.2) rotate(-15deg); opacity: 0; } to { transform: scale(1) rotate(-6deg); opacity: 1; } }
+  .shakeBig { animation: shakeBig .45s; }
+  @keyframes shakeBig {
+    20% { transform: translate(-14px, 6px); } 40% { transform: translate(12px, -8px); }
+    60% { transform: translate(-8px, 4px); } 80% { transform: translate(6px, -2px); }
+  }
+  .rate { width: min(100%, 460px); display: flex; align-items: center; gap: 18px; }
+  .rate input { flex: 1; accent-color: var(--yellow); height: 30px; }
+  .rate b { font-size: 3rem; font-weight: 800; color: var(--yellow); width: 2ch; text-align: right; }
+  .spinU { width: 120px; height: 120px; animation: think 1s ease-in-out infinite; }
+  .rolling { font-size: 4.5rem; font-weight: 800; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; }
+  .score { display: flex; align-items: baseline; gap: 6px; animation: bang .7s cubic-bezier(.2,1.6,.4,1); }
+  .score b { font-size: clamp(5rem, 16vw, 8rem); font-weight: 800; color: var(--yellow); line-height: 1; text-shadow: 0 0 40px rgba(255,230,0,.4); }
+  .score span { font-size: 2rem; font-weight: 800; color: var(--muted); }
+
+  /* ---------- leaderboard ---------- */
+  .select {
+    font-family: inherit; font-weight: 800; font-size: .9rem; color: var(--ink);
+    background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px;
+    padding: 10px 18px; cursor: pointer;
+  }
+  .rank { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .rk {
+    display: grid; grid-template-columns: 40px 56px 1fr auto auto; align-items: center; gap: 14px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px;
+    padding: 10px 14px; text-align: left;
+  }
+  .rk .pos { font-size: 1.3rem; font-weight: 800; color: var(--muted); text-align: center; }
+  .rk canvas { width: 56px; height: 56px; border-radius: 50%; }
+  .rk .nm { font-weight: 800; font-size: 1.05rem; }
+  .rk .det { display: block; color: var(--muted); font-size: .75rem; font-weight: 600; margin-top: 2px; }
+  .rk .pts { font-size: 1.4rem; font-weight: 800; color: var(--yellow); }
+  .rk .del { background: none; border: 1px solid rgba(255,255,255,.2); color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: .7rem; }
+  .rk .del.sure { background: #ff6b6b; color: #111; border-color: #ff6b6b; font-weight: 800; }
+  .rk.first {
+    background: linear-gradient(90deg, rgba(255,230,0,.22), rgba(255,230,0,.05));
+    border: 2px solid var(--yellow); padding: 16px 14px;
+  }
+  .rk.first canvas { width: 72px; height: 72px; }
+  .rk.first { grid-template-columns: 40px 72px 1fr auto auto; }
+  .rk.first .pos { color: var(--yellow); font-size: 1.8rem; }
+  .legend-title {
+    display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 800;
+    color: var(--yellow); font-size: 1.5rem; letter-spacing: .12em; line-height: 1;
+  }
+  .empty { color: var(--muted); padding: 30px 10px; }
+  @media (max-width: 520px) {
+    .rk, .rk.first { grid-template-columns: 28px 48px 1fr auto; }
+    .rk canvas, .rk.first canvas { width: 48px; height: 48px; }
+    .rk .del { grid-column: 3 / 5; justify-self: end; }
+  }
+
+  /* ================= QUOTE ================= */
+  #quote {
+    position: fixed; inset: 0; z-index: 20; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,20,30,.92), rgba(5,5,10,.97));
+    display: none; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; transition: opacity .5s ease;
+  }
+  #quote.show { display: flex; }
+  #quote.visible { opacity: 1; }
+  .quote-card {
+    position: relative; z-index: 2; text-align: center;
+    max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .quote-card small { color: var(--yellow); font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; }
+  .quote-card blockquote {
+    font-family: "Playfair Display", serif; font-style: italic; font-weight: 800;
+    font-size: clamp(1.7rem, 4.2vw, 3rem); line-height: 1.25;
+    text-shadow: 0 4px 20px rgba(0,0,0,.8);
+  }
+  .quote-card blockquote::before { content: "“"; color: var(--yellow); }
+  .quote-card blockquote::after  { content: "”"; color: var(--yellow); }
+  .quote-card cite { font-style: normal; font-weight: 800; color: var(--yellow); letter-spacing: .1em; text-transform: uppercase; }
+  .quote-card .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .quote-card .btn { font-size: .8rem; padding: 12px 22px; box-shadow: 0 4px 0 var(--ink); }
+  .decor-item { position: absolute; z-index: 1; animation: bob var(--d) ease-in-out infinite alternate; opacity: 0; }
+  #quote.visible .decor-item { opacity: .9; transition: opacity 1s ease var(--delay); }
+  @keyframes bob {
+    from { transform: translateY(-10px) rotate(calc(var(--rot) * -1)); }
+    to   { transform: translateY(12px)  rotate(var(--rot)); }
+  }
+
+  /* ================= GAME ================= */
+  #game {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(10,10,14,.9);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 20px;
+    opacity: 0; transition: opacity .5s ease;
+  }
+  #game.show { display: flex; }
+  #game.visible { opacity: 1; }
+  .game-top {
+    width: min(92vw, 800px);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .game-top .tag { font-family: "Playfair Display", serif; font-style: italic; font-weight: 800; font-size: 1.3rem; }
+  .game-top .tag span { color: var(--yellow); }
+  .hud { display: flex; gap: 18px; font-weight: 800; font-size: .9rem; }
+  .hud b { color: var(--yellow); }
+  #gameBack { font-size: .75rem; padding: 10px 20px; box-shadow: 0 4px 0 var(--ink); }
+
+  #pick { text-align: center; }
+  #pick h2 { font-family: "Playfair Display", serif; font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin-bottom: 6px; }
+  #pick p { color: var(--muted); margin-bottom: 26px; }
+  .chars { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
+  .char {
+    background: none; border: none; cursor: pointer; color: #fff;
+    font-family: inherit; font-weight: 800; font-size: .95rem;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    transition: transform .15s ease;
+  }
+  .char:hover { transform: translateY(-6px) scale(1.05); }
+  .char canvas { width: 110px; height: 110px; border-radius: 50%; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+
+  #arena { position: relative; display: none; }
+  #arena.show { display: block; }
+  #board {
+    display: block;
+    width: min(92vw, 800px); height: auto; aspect-ratio: 800 / 560;
+    background: linear-gradient(#1b1b24, #101016);
+    border: 3px solid var(--yellow); border-radius: 18px;
+    touch-action: none; cursor: none;
+  }
+  #msg {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    text-align: center; padding: 20px;
+    background: rgba(0,0,0,.55); border-radius: 18px;
+  }
+  #msg.hidden { display: none; }
+  #msg h3 { font-family: "Playfair Display", serif; font-style: italic; font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.6rem); }
+  #msg h3 span { color: var(--yellow); }
+  #msg p { color: var(--muted); }
+  #msg .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #msg .btn { font-size: .8rem; padding: 12px 22px; box-shadow: 0 4px 0 var(--ink); }
+
+  .umbrella { position: fixed; pointer-events: none; z-index: 50; }
+
+  /* ================= CATALOGUE ================= */
+  #catalog {
+    position: relative; z-index: 2;
+    display: none;
+    max-width: 1180px; margin: 0 auto;
+    padding: 32px 20px 80px;
+    opacity: 0; transition: opacity .6s ease;
+  }
+  #catalog.show { display: block; }
+  #catalog.visible { opacity: 1; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; gap: 12px; }
+  .topbar .tag {
+    font-family: "Playfair Display", serif; font-style: italic; font-weight: 800;
+    font-size: 1.15rem;
+  }
+  .topbar .tag span { color: var(--yellow); }
+  #back { font-size: .75rem; padding: 10px 20px; box-shadow: 0 4px 0 var(--ink); }
+  #back:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+
+  /* show header */
+  .show {
+    display: grid; grid-template-columns: 210px 1fr; gap: 32px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 28px; backdrop-filter: blur(6px);
+  }
+  .show img { width: 100%; border-radius: 14px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .show h2 {
+    font-family: "Playfair Display", serif; font-weight: 800;
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.1; margin-bottom: 14px;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .pill {
+    font-size: .78rem; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 1px solid var(--line);
+  }
+  .pill.star { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 800; }
+  .show .summary { color: var(--muted); line-height: 1.65; max-width: 70ch; }
+  .stats { display: flex; gap: 28px; margin-top: 22px; }
+  .stats div b { display: block; font-size: 1.6rem; color: var(--yellow); font-weight: 800; }
+  .stats div small { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; }
+
+  /* season tabs */
+  .seasons-head { display: flex; align-items: baseline; justify-content: space-between; margin: 40px 0 14px; gap: 12px; flex-wrap: wrap; }
+  .seasons-head h3 { font-family: "Playfair Display", serif; font-weight: 800; font-size: 1.6rem; }
+  .seasons-head p { color: var(--muted); font-size: .85rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .tab {
+    font-family: inherit; font-weight: 800; font-size: .85rem;
+    padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    color: #fff; background: rgba(255,255,255,.07); border: 1px solid var(--line);
+    transition: background .15s ease, color .15s ease;
+  }
+  .tab:hover { background: rgba(255,255,255,.16); }
+  .tab.active { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+
+  /* episodes */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .ep {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; display: flex; flex-direction: column;
+    cursor: pointer; transition: transform .15s ease, border-color .15s ease;
+  }
+  .ep:hover { transform: translateY(-4px); border-color: rgba(255,230,0,.6); }
+  .ep .thumb { aspect-ratio: 16/9; background: #222 center / cover no-repeat; position: relative; }
+  .ep .thumb.noimg { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .8rem; }
+  .ep .num {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--yellow); color: var(--ink);
+    font-weight: 800; font-size: .72rem; padding: 4px 10px; border-radius: 999px;
+  }
+  .ep .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .ep h4 { font-size: 1rem; font-weight: 800; line-height: 1.3; }
+  .ep .info { color: var(--muted); font-size: .78rem; display: flex; gap: 10px; flex-wrap: wrap; }
+  .ep .info .r { color: var(--yellow); font-weight: 600; }
+  .ep .txt {
+    color: rgba(255,255,255,.8); font-size: .85rem; line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .ep.open .txt { -webkit-line-clamp: unset; }
+  .ep .more { color: var(--yellow); font-size: .75rem; font-weight: 600; margin-top: auto; }
+
+  /* loading / error */
+  .status { text-align: center; padding: 80px 20px; color: var(--muted); }
+  .spinner {
+    width: 42px; height: 42px; margin: 0 auto 16px;
+    border: 4px solid rgba(255,255,255,.15); border-top-color: var(--yellow);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .credit { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 50px; }
+  .credit a { color: var(--yellow); }
+
+  @media (max-width: 640px) {
+    .show { grid-template-columns: 1fr; }
+    .show img { max-width: 200px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== LANDING ===== -->
+  <section id="landing">
+    <div id="ruleBanner" hidden>
+      <small>We have only one rule:</small>
+      <p id="ruleText"></p>
+      <span id="ruleWho"></span>
+    </div>
+    <h1>Suit up,<br>this is gonna be <span>legen&#8209;dary</span></h1>
+    <div class="buttons">
+      <button id="go" class="btn big">Take me to the episodes</button>
+      <button id="play" class="btn big">Play a game</button>
+      <button id="quoteBtn" class="btn big">Quote of the day</button>
+      <button id="legendBtn" class="btn big">Legendary?</button>
+      <button id="quizBtn" class="btn big">Which character are you?</button>
+      <button id="slapBtn" class="btn big">Slap Bet</button>
+      <button id="rankBtn" class="btn big">Leaderboard</button>
+    </div>
+    <p class="record">You're a legend: <b id="recordNum">0</b></p>
+  </section>
+
+  <!-- ===== QUOTE OF THE DAY ===== -->
+  <section id="quote">
+    <div id="decor"></div>
+    <div class="quote-card">
+      <small>Quote of the day</small>
+      <blockquote id="quoteText"></blockquote>
+      <cite id="quoteWho"></cite>
+      <div class="row">
+        <button id="quoteAgain" class="btn">Another one</button>
+        <button id="quoteBack" class="btn">&larr; Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LEGENDARY? ===== -->
+  <section id="legendary" class="overlay">
+    <div class="panel">
+      <!-- step 1: ask -->
+      <div id="lgAsk" class="step">
+        <small class="kicker">The umbrella knows everything</small>
+        <h2>Is it <span>legendary?</span></h2>
+        <p class="sub">Write your plan, idea or dilemma.</p>
+        <form id="lgForm" class="ask">
+          <input id="lgInput" type="text" maxlength="140" autocomplete="off"
+                 placeholder="e.g. Going out tonight even if I have an exam tomorrow">
+          <button class="btn" type="submit">Ask</button>
+        </form>
+      </div>
+      <!-- step 2: thinking -->
+      <div id="lgThink" class="step" hidden>
+        <div id="bigUmbrella"></div>
+        <p class="thinking">Thinking… wait for it…</p>
+      </div>
+      <!-- step 3: verdict -->
+      <div id="lgResult" class="step" hidden>
+        <p class="asked" id="lgAsked"></p>
+        <h2 id="lgVerdict"></h2>
+        <p class="comment" id="lgComment"></p>
+        <div class="row">
+          <button id="lgAgain" class="btn">Ask another</button>
+        </div>
+      </div>
+      <button class="btn back" data-close="legendary">&larr; Back</button>
+    </div>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" class="overlay">
+    <div class="panel">
+      <div id="qzQuestion" class="step">
+        <small class="kicker" id="qzCount"></small>
+        <h2 id="qzText"></h2>
+        <div class="answers" id="qzAnswers"></div>
+      </div>
+      <div id="qzResult" class="step" hidden>
+        <small class="kicker">You are…</small>
+        <canvas id="qzFace" width="320" height="320"></canvas>
+        <h2 id="qzName"></h2>
+        <p class="comment" id="qzDesc"></p>
+        <div class="row">
+          <button id="qzAgain" class="btn">Take it again</button>
+        </div>
+      </div>
+      <button class="btn back" data-close="quiz">&larr; Back</button>
+    </div>
+  </section>
+
+  <!-- ===== SLAP BET ===== -->
+  <section id="slap" class="overlay">
+    <div class="panel">
+      <!-- 1. names -->
+      <div id="slNames" class="step">
+        <small class="kicker">Slap Bet</small>
+        <h2>Who's in the <span>slap bet?</span></h2>
+        <p class="sub">Add at least two names. Saved players earn points for the leaderboard.</p>
+        <form id="slForm" class="ask">
+          <input id="slInput" type="text" maxlength="16" autocomplete="off" placeholder="Add a name">
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <div class="namechips" id="slList"></div>
+        <div class="regulars" id="slRegulars"></div>
+        <p class="err" id="slErr"></p>
+        <div class="row">
+          <button id="slDraw" class="btn">Draw the slap</button>
+          <button id="slNewPlayer" class="btn back">+ Create an avatar</button>
+        </div>
+      </div>
+      <!-- 2. draw + slap -->
+      <div id="slDrawStep" class="step" hidden>
+        <small class="kicker">The slap is coming…</small>
+        <div class="duel" id="slDuel">
+          <div class="who"><small>Slapper</small><b id="slSlapper">?</b></div>
+          <div class="hand" id="slHand">🖐️</div>
+          <div class="who"><small>Gets slapped</small><b id="slVictim">?</b></div>
+        </div>
+        <div id="slBang" class="bang" hidden>SLAP!</div>
+        <p class="thinking" id="slStatus">Drawing names…</p>
+        <div class="row" id="slAfterDraw" hidden>
+          <button id="slRate" class="btn">Rate this slap</button>
+          <button id="slRedraw" class="btn back">Draw again</button>
+        </div>
+      </div>
+      <!-- 3. rating -->
+      <div id="slRateStep" class="step" hidden>
+        <small class="kicker" id="slQCount"></small>
+        <h2 id="slQText"></h2>
+        <p class="sub" id="slQHint"></p>
+        <div class="rate">
+          <input type="range" min="1" max="10" step="1" value="5" id="slRange">
+          <b id="slRangeVal">5</b>
+        </div>
+        <div class="row"><button id="slNext" class="btn">Next</button></div>
+      </div>
+      <!-- 4. suspense -->
+      <div id="slSuspense" class="step" hidden>
+        <div id="slUmbrella" class="spinU"></div>
+        <p class="thinking" id="slSusText">The judges are deliberating…</p>
+        <div class="rolling" id="slRolling">5.0</div>
+      </div>
+      <!-- 5. final score -->
+      <div id="slFinal" class="step" hidden>
+        <small class="kicker">Final score</small>
+        <div class="score"><b id="slScore"></b><span>/10</span></div>
+        <h2 id="slVerdict"></h2>
+        <p class="comment" id="slBreak"></p>
+        <p class="sub" id="slSavedMsg"></p>
+        <div class="row">
+          <button id="slAgain" class="btn">Another slap</button>
+          <button id="slChange" class="btn back">Change names</button>
+        </div>
+      </div>
+      <button class="btn back" data-close="slap">&larr; Back</button>
+    </div>
+  </section>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <section id="ranking" class="overlay">
+    <div class="panel">
+      <small class="kicker">Hall of fame</small>
+      <h2>The <span>leaderboard</span></h2>
+      <select id="rkMode" class="select">
+        <option value="total" selected>Overall (game + slap)</option>
+        <option value="game">Game only</option>
+        <option value="slap">Slap only</option>
+      </select>
+      <div id="rkList" class="rank"></div>
+      <p class="sub small">Game = best score in the brick game. Slap = every slap you give earns its vote × 100 (an 8.5 slap = 850 points).</p>
+      <div class="row">
+        <button id="rkNew" class="btn">+ New player</button>
+        <button class="btn back" data-close="ranking">&larr; Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AVATAR MAKER (opens on top of the other screens) ===== -->
+  <section id="avatar" class="overlay top">
+    <div class="panel">
+      <small class="kicker">New regular</small>
+      <h2>Create your <span>avatar</span></h2>
+      <div class="maker">
+        <canvas id="avPreview" width="360" height="360"></canvas>
+        <div class="opts">
+          <label class="opt"><span>Name</span>
+            <input id="avName" class="field" type="text" maxlength="16" autocomplete="off" placeholder="Your name">
+          </label>
+          <div class="opt"><span>Skin</span><div class="swatches" data-key="skin"></div></div>
+          <div class="opt"><span>Hair</span><div class="chips" data-key="hair"></div></div>
+          <div class="opt"><span>Hair colour</span><div class="swatches" data-key="hairColor"></div></div>
+          <div class="opt"><span>Glasses</span><div class="chips" data-key="glasses"></div></div>
+          <div class="opt"><span>Mustache</span><div class="chips" data-key="mustache"></div></div>
+          <div class="opt"><span>Earrings</span><div class="chips" data-key="earrings"></div></div>
+        </div>
+      </div>
+      <p class="err" id="avErr"></p>
+      <div class="row">
+        <button id="avSave" class="btn">Save avatar</button>
+        <button id="avCancel" class="btn back">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GAME ===== -->
+  <section id="game">
+    <div class="game-top">
+      <div class="tag">Legen&#8209;<span>brick</span>&#8209;dary</div>
+      <div class="hud" id="hud" style="visibility:hidden">
+        <span>Score <b id="score">0</b></span>
+        <span>Lives <b id="lives">3</b></span>
+        <span>Level <b id="level">1</b></span>
+      </div>
+      <button id="gameBack" class="btn">&larr; Back</button>
+    </div>
+
+    <div id="pick">
+      <h2>Choose your ball</h2>
+      <p>Who's gonna break all the bricks?</p>
+      <div class="chars" id="chars"></div>
+    </div>
+
+    <div id="arena">
+      <canvas id="board" width="800" height="560"></canvas>
+      <div id="msg"></div>
+    </div>
+  </section>
+
+  <!-- ===== CATALOGUE (filled in from the TVmaze API) ===== -->
+  <main id="catalog">
+    <div class="topbar">
+      <div class="tag">Legen&#8209;<span>wait for it</span>&#8209;dary episode guide</div>
+      <button id="back" class="btn">&larr; Back</button>
+    </div>
+    <div id="content">
+      <div class="status"><div class="spinner"></div>Loading from TVmaze…</div>
+    </div>
+    <p class="credit">Show data from the <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze API</a> (CC BY-SA).</p>
+  </main>
+
+<script>
+  /* ------------------------------------------------------------------
+     1. TALKING TO THE TVMAZE API
+     ------------------------------------------------------------------ */
+  const API = "https://api.tvmaze.com";
+  const SHOW_NAME = "How I Met Your Mother";
+  const ANIMATION_MS = 3000;
+
+  async function getJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("TVmaze answered " + res.status);
+    return res.json();
+  }
+
+  // Step A: search the show -> get its id + general info
+  // Step B: with that id, get all episodes
+  async function loadShowData() {
+    const show = await getJSON(`${API}/singlesearch/shows?q=${encodeURIComponent(SHOW_NAME)}`);
+    const episodes = await getJSON(`${API}/shows/${show.id}/episodes`);
+    return { show, episodes };
+  }
+
+  /* ------------------------------------------------------------------
+     2. SMALL HELPERS
+     ------------------------------------------------------------------ */
+  // TVmaze summaries come as HTML ("<p>...</p>"): turn them into plain, safe text
+  function plain(html) {
+    if (!html) return "";
+    return new DOMParser().parseFromString(html, "text/html").body.textContent.trim();
+  }
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+  function niceDate(d) {
+    if (!d) return "TBA";
+    return new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+  const pad = n => String(n).padStart(2, "0");
+
+  /* ------------------------------------------------------------------
+     3. BUILDING THE PAGE FROM THE DATA
+     ------------------------------------------------------------------ */
+  let bySeason = {};
+
+  function render({ show, episodes }) {
+    // group episodes by season number
+    bySeason = {};
+    episodes.forEach(ep => (bySeason[ep.season] ??= []).push(ep));
+    const seasonNums = Object.keys(bySeason).map(Number).sort((a, b) => a - b);
+
+    const years = [show.premiered, show.ended].filter(Boolean).map(d => d.slice(0, 4)).join(" – ");
+    const network = show.network?.name || show.webChannel?.name || "";
+    const poster = show.image?.original || show.image?.medium || "";
+
+    document.getElementById("content").innerHTML = `
+      <section class="show">
+        ${poster ? `<img src="${esc(poster)}" alt="${esc(show.name)} poster">` : "<div></div>"}
+        <div>
+          <h2>${esc(show.name)}</h2>
+          <div class="meta">
+            ${show.rating?.average ? `<span class="pill star">★ ${show.rating.average}</span>` : ""}
+            ${years ? `<span class="pill">${esc(years)}</span>` : ""}
+            ${network ? `<span class="pill">${esc(network)}</span>` : ""}
+            ${show.status ? `<span class="pill">${esc(show.status)}</span>` : ""}
+            ${(show.genres || []).map(g => `<span class="pill">${esc(g)}</span>`).join("")}
+          </div>
+          <p class="summary">${esc(plain(show.summary))}</p>
+          <div class="stats">
+            <div><b>${seasonNums.length}</b><small>Seasons</small></div>
+            <div><b>${episodes.length}</b><small>Episodes</small></div>
+            ${show.averageRuntime || show.runtime ? `<div><b>${show.averageRuntime || show.runtime}′</b><small>Per episode</small></div>` : ""}
+          </div>
+        </div>
+      </section>
+
+      <div class="seasons-head">
+        <h3>Seasons &amp; episodes</h3>
+        <p>Click an episode to read the full plot</p>
+      </div>
+      <div class="tabs">
+        ${seasonNums.map(n => `<button class="tab" data-season="${n}">Season ${n}</button>`).join("")}
+      </div>
+      <div class="grid" id="grid"></div>
+    `;
+
+    document.querySelectorAll(".tab").forEach(t =>
+      t.addEventListener("click", () => showSeason(Number(t.dataset.season)))
+    );
+    showSeason(seasonNums[0]);
+  }
+
+  function showSeason(n) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", Number(t.dataset.season) === n));
+    const grid = document.getElementById("grid");
+    grid.innerHTML = bySeason[n].map(ep => {
+      const img = ep.image?.medium || ep.image?.original;
+      const txt = plain(ep.summary) || "No plot summary available yet.";
+      return `
+        <article class="ep">
+          <div class="thumb ${img ? "" : "noimg"}" ${img ? `style="background-image:url('${esc(img)}')"` : ""}>
+            ${img ? "" : "No image"}
+            <span class="num">S${pad(ep.season)} · E${pad(ep.number ?? 0)}</span>
+          </div>
+          <div class="body">
+            <h4>${esc(ep.name)}</h4>
+            <div class="info">
+              <span>${niceDate(ep.airdate)}</span>
+              ${ep.runtime ? `<span>${ep.runtime} min</span>` : ""}
+              ${ep.rating?.average ? `<span class="r">★ ${ep.rating.average}</span>` : ""}
+            </div>
+            <p class="txt">${esc(txt)}</p>
+            <span class="more">Read more</span>
+          </div>
+        </article>`;
+    }).join("");
+
+    grid.querySelectorAll(".ep").forEach(card =>
+      card.addEventListener("click", () => {
+        card.classList.toggle("open");
+        card.querySelector(".more").textContent = card.classList.contains("open") ? "Show less" : "Read more";
+      })
+    );
+  }
+
+  function renderError(err) {
+    document.getElementById("content").innerHTML = `
+      <div class="status">
+        <p style="font-size:1.1rem;color:#fff;margin-bottom:8px">Couldn't reach TVmaze 😕</p>
+        <p>${esc(err.message)}. Check your internet connection and try again.</p>
+        <p style="margin-top:20px"><button class="btn" style="padding:10px 22px;font-size:.8rem" onclick="openCatalog()">Try again</button></p>
+      </div>`;
+  }
+
+  /* ------------------------------------------------------------------
+     4. UMBRELLAS
+     ------------------------------------------------------------------ */
+  const UMBRELLA_SVG = `
+    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 6 C16 6 4 18 4 30 C8 26 13 26 17 30 C20 26 26 26 32 30 C38 26 44 26 47 30 C51 26 56 26 60 30 C60 18 48 6 32 6 Z"
+            fill="#FFE600" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M32 6 C26 14 24 22 24.5 29 M32 6 C38 14 40 22 39.5 29" fill="none" stroke="#111" stroke-width="1.8"/>
+      <path d="M32 30 L32 52 C32 58 24 58 24 52" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+
+  function launchUmbrella(x, y) {
+    const el = document.createElement("div");
+    el.className = "umbrella";
+    el.innerHTML = UMBRELLA_SVG;
+    const size = 28 + Math.random() * 34;
+    el.style.width = el.style.height = size + "px";
+    el.style.left = (x - size / 2) + "px";
+    el.style.top  = (y - size / 2) + "px";
+    document.body.appendChild(el);
+    const angle = (-Math.PI / 2) + (Math.random() - 0.5) * Math.PI * 1.4;
+    const dist  = 160 + Math.random() * 320;
+    const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist;
+    const spin = (Math.random() - 0.5) * 120;
+    el.animate([
+      { transform: "translate(0,0) scale(.3)", opacity: 0 },
+      { transform: `translate(${dx*.6}px, ${dy*.6}px) scale(1) rotate(${spin*.5}deg)`, opacity: 1, offset: .35 },
+      { transform: `translate(${dx}px, ${dy+140}px) scale(1) rotate(${spin}deg)`, opacity: 0 }
+    ], { duration: 1600 + Math.random() * 1200, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" })
+      .onfinish = () => el.remove();
+  }
+
+  /* ------------------------------------------------------------------
+     5. WIRING IT TOGETHER
+     ------------------------------------------------------------------ */
+  let dataPromise = null;   // fetch once, reuse afterwards
+
+  async function openCatalog() {
+    const landing = document.getElementById("landing");
+    const catalog = document.getElementById("catalog");
+    landing.classList.add("hide");
+    document.body.classList.add("catalog");
+    setTimeout(() => { landing.style.display = "none"; }, 500);
+    catalog.classList.add("show");
+    requestAnimationFrame(() => catalog.classList.add("visible"));
+    window.scrollTo(0, 0);
+
+    try {
+      if (!dataPromise) dataPromise = loadShowData();
+      render(await dataPromise);
+    } catch (err) {
+      dataPromise = null;
+      renderError(err);
+    }
+  }
+
+  const goBtn = document.getElementById("go");
+  const playBtn = document.getElementById("play");
+  const quoteBtn = document.getElementById("quoteBtn");
+
+  // Shared by all buttons: umbrellas for 3 s, then run "next"
+  function umbrellaBurst(btn, next) {
+    document.querySelectorAll(".buttons .big").forEach(b => b.disabled = true);
+    btn.textContent = "Wait for it…";
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const start = performance.now();
+    const burst = setInterval(() => {
+      if (performance.now() - start > ANIMATION_MS - 600) return clearInterval(burst);
+      for (let i = 0; i < 3; i++) launchUmbrella(cx, cy);
+    }, 90);
+    setTimeout(next, ANIMATION_MS);
+  }
+
+  function resetButtons() {
+    document.querySelectorAll(".buttons .big").forEach(b => {
+      b.disabled = false;
+      b.textContent = b.dataset.label;
+    });
+  }
+  // remember each button's original text, to put it back after "Wait for it…"
+  document.querySelectorAll(".buttons .big").forEach(b => b.dataset.label = b.textContent);
+
+  /* ------------------------------------------------------------------
+     QUOTE OF THE DAY
+     ------------------------------------------------------------------ */
+  // Add, remove or change quotes here: { text: "...", who: "..." }
+  const QUOTES = [
+    { text: "Nothing good happens after 2 a.m.", who: "Ted" },
+    { text: "When I get sad, I stop being sad and be awesome instead. True story.", who: "Barney" },
+    { text: "Challenge accepted!", who: "Barney" },
+    { text: "Suit up!", who: "Barney" },
+    { text: "New is always better.", who: "Barney" },
+    { text: "Whatever you do in this life, it's not legendary unless your friends are there to see it.", who: "Barney" },
+    { text: "A lie is just a great story that someone ruined with the truth.", who: "Barney" },
+    { text: "Think of me like Yoda, but instead of being little and green, I wear suits and I'm awesome.", who: "Barney" },
+    { text: "Haaave you met Ted?", who: "Barney" },
+    { text: "Lawyered!", who: "Marshall" },
+    { text: "If you're not scared, you're not taking a chance. And if you're not taking a chance, then what the hell are you doing?", who: "Ted" },
+    { text: "Love doesn't make sense. You can't logic your way into or out of it.", who: "Ted" },
+    { text: "You can't cling to the past, because no matter how tightly you hold on, it's already gone.", who: "Ted" },
+    { text: "Sometimes, even if you know how something's gonna end, that doesn't mean you can't enjoy the ride.", who: "Ted" },
+  ];
+  // The quote is kept only while the page is open: reopen the link and it's gone,
+  // ready to be generated again.
+  let currentQuote = null;
+  try { localStorage.removeItem("himymQuote"); } catch (e) {}   // clears the one saved by the old version
+
+  function pickQuote() {
+    let q;
+    do { q = QUOTES[Math.floor(Math.random() * QUOTES.length)]; }
+    while (QUOTES.length > 1 && currentQuote && q.text === currentQuote.text);
+    currentQuote = q;
+    document.getElementById("quoteText").textContent = q.text;
+    document.getElementById("quoteWho").textContent = "— " + q.who;
+  }
+
+  function showRuleBanner() {
+    const banner = document.getElementById("ruleBanner");
+    if (!currentQuote) { banner.hidden = true; return; }
+    document.getElementById("ruleText").textContent = currentQuote.text;
+    document.getElementById("ruleWho").textContent = "— " + currentQuote.who;
+    banner.hidden = false;
+  }
+  showRuleBanner();
+
+  const HORN_SVG = `
+    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="26" cy="36" r="15" fill="none" stroke="#2F6BFF" stroke-width="5"/>
+      <circle cx="26" cy="36" r="7" fill="none" stroke="#2F6BFF" stroke-width="3"/>
+      <path d="M26 21 L18 8" stroke="#2F6BFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="17" cy="7" r="2.5" fill="#2F6BFF"/>
+      <path d="M38 28 L50 14" stroke="#2F6BFF" stroke-width="5" stroke-linecap="round"/>
+      <path d="M46 10 C52 2 64 8 60 16 C58 22 52 22 48 18 Z" fill="#2F6BFF" stroke="#173a9e" stroke-width="1.5"/>
+    </svg>`;
+
+  // yellow umbrellas and blue French horns floating around the quote
+  function fillDecor() {
+    const box = document.getElementById("decor");
+    box.innerHTML = "";
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement("div");
+      el.className = "decor-item";
+      el.innerHTML = i % 2 ? HORN_SVG : UMBRELLA_SVG;
+      const size = 40 + Math.random() * 50;
+      // spread them around the edges, keeping the centre free for the text
+      const angle = (i / n) * Math.PI * 2 + Math.random() * .3;
+      const rx = 38 + Math.random() * 8, ry = 36 + Math.random() * 8;
+      el.style.left = (50 + Math.cos(angle) * rx) + "%";
+      el.style.top  = (50 + Math.sin(angle) * ry) + "%";
+      el.style.width = el.style.height = size + "px";
+      el.style.marginLeft = el.style.marginTop = (-size / 2) + "px";
+      el.style.setProperty("--d", (2 + Math.random() * 2) + "s");
+      el.style.setProperty("--rot", (6 + Math.random() * 14) + "deg");
+      el.style.setProperty("--delay", (Math.random() * .6) + "s");
+      box.appendChild(el);
+    }
+  }
+
+  function openQuote() {
+    const q = document.getElementById("quote");
+    pickQuote();
+    fillDecor();
+    q.classList.add("show");
+    requestAnimationFrame(() => q.classList.add("visible"));
+  }
+
+  quoteBtn.addEventListener("click", () => umbrellaBurst(quoteBtn, openQuote));
+
+  document.getElementById("quoteAgain").addEventListener("click", () => {
+    const card = document.querySelector(".quote-card");
+    card.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 500 });
+    setTimeout(pickQuote, 250);
+  });
+
+  document.getElementById("quoteBack").addEventListener("click", () => {
+    const q = document.getElementById("quote");
+    q.classList.remove("visible");
+    setTimeout(() => { q.classList.remove("show"); resetButtons(); showRuleBanner(); }, 400);
+  });
+
+  goBtn.addEventListener("click", () => {
+    if (!dataPromise) dataPromise = loadShowData().catch(e => { dataPromise = null; throw e; });
+    dataPromise.catch(() => {});   // errors are shown later, in openCatalog
+    umbrellaBurst(goBtn, openCatalog);
+  });
+
+  playBtn.addEventListener("click", () => umbrellaBurst(playBtn, openGame));
+
+  document.getElementById("back").addEventListener("click", () => {
+    const landing = document.getElementById("landing");
+    const catalog = document.getElementById("catalog");
+    catalog.classList.remove("visible");
+    document.body.classList.remove("catalog");
+    setTimeout(() => {
+      catalog.classList.remove("show");
+      landing.style.display = "";
+      requestAnimationFrame(() => landing.classList.remove("hide"));
+      resetButtons();
+    }, 400);
+  });
+
+  /* ------------------------------------------------------------------
+     6. THE GAME: brick breaker with a character's face as the ball
+     ------------------------------------------------------------------ */
+  // The faces are cut, while the page runs, from your own photo in the folder.
+  // x, y = centre of each face, r = radius, as fractions of the photo's width/height.
+  const CHARS = [
+    { name: "Barney",   x: .193, y: .250, r: .115 },
+    { name: "Robin",    x: .353, y: .325, r: .110 },
+    { name: "Ted",      x: .513, y: .275, r: .110 },
+    { name: "Lily",     x: .650, y: .335, r: .110 },
+    { name: "Marshall", x: .807, y: .295, r: .110 },
+  ];
+  const photo = new Image();
+  let photoOk = false;
+  photo.onload = () => { photoOk = true; drawPickFaces(); };
+  photo.src = "hymym.jpg";
+
+  // draw one face, cropped round, at (cx, cy) with radius rad
+  function drawFace(ctx, ch, cx, cy, rad, angle = 0) {
+    if (ch.avatar) return drawAvatar(ctx, ch.avatar, cx, cy, rad, angle);   // a saved player's avatar
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.clip();
+    if (photoOk) {
+      const W = photo.naturalWidth, H = photo.naturalHeight, s = ch.r * H;
+      ctx.drawImage(photo, ch.x * W - s, ch.y * H - s, s * 2, s * 2, -rad, -rad, rad * 2, rad * 2);
+    } else {
+      // no photo found: yellow ball with the initial
+      ctx.fillStyle = "#FFE600"; ctx.fillRect(-rad, -rad, rad * 2, rad * 2);
+      ctx.fillStyle = "#111"; ctx.font = `800 ${rad}px Montserrat, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(ch.name[0], 0, rad * .08);
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(2, rad * .12); ctx.strokeStyle = "#FFE600"; ctx.stroke();
+  }
+
+  /* ---------- PLAYERS (saved avatars), stored in this browser ---------- */
+  const PLAYERS_KEY = "himymPlayers";
+  function getPlayers() {
+    try { return JSON.parse(localStorage.getItem(PLAYERS_KEY)) || []; } catch (e) { return []; }
+  }
+  function savePlayers(list) {
+    try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function updatePlayer(id, change) {
+    const list = getPlayers();
+    const p = list.find(x => x.id === id);
+    if (p) { change(p); savePlayers(list); }
+    return p;
+  }
+  function findPlayerByName(name) {
+    const n = name.trim().toLowerCase();
+    return getPlayers().find(p => p.name.toLowerCase() === n);
+  }
+  // a player as a "ball" for the game
+  const playerBall = p => ({ name: p.name, avatar: p.avatar, playerId: p.id });
+
+  /* ---------- drawing an avatar (all made of simple shapes) ---------- */
+  function drawAvatar(ctx, av, cx, cy, rad, angle = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.scale(rad / 100, rad / 100);          // draw on a 200 x 200 grid
+    ctx.beginPath(); ctx.arc(0, 0, 100, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "#2b2f45"; ctx.fillRect(-100, -100, 200, 200);
+
+    const hair = av.hairColor, skin = av.skin;
+    const fill = (c) => { ctx.fillStyle = c; ctx.fill(); };
+
+    // long hair / bun behind the head
+    if (av.hair === "long") {
+      ctx.beginPath(); ctx.roundRect(-64, -62, 128, 150, 50); fill(hair);
+    }
+    if (av.hair === "bun") {
+      ctx.beginPath(); ctx.arc(0, -72, 24, 0, Math.PI * 2); fill(hair);
+    }
+    // suit and tie
+    ctx.beginPath(); ctx.ellipse(0, 112, 82, 50, 0, 0, Math.PI * 2); fill("#1d1d24");
+    ctx.beginPath(); ctx.moveTo(-26, 64); ctx.lineTo(0, 96); ctx.lineTo(26, 64); ctx.closePath(); fill("#fff");
+    ctx.beginPath(); ctx.moveTo(-6, 70); ctx.lineTo(6, 70); ctx.lineTo(9, 100); ctx.lineTo(0, 108); ctx.lineTo(-9, 100); ctx.closePath(); fill("#FFE600");
+    // neck, ears, face
+    ctx.beginPath(); ctx.rect(-16, 40, 32, 30); fill(skin);
+    ctx.beginPath(); ctx.arc(-52, 0, 11, 0, Math.PI * 2); fill(skin);
+    ctx.beginPath(); ctx.arc(52, 0, 11, 0, Math.PI * 2); fill(skin);
+    ctx.beginPath(); ctx.ellipse(0, -2, 52, 60, 0, 0, Math.PI * 2); fill(skin);
+    // earrings
+    if (av.earrings) {
+      ctx.beginPath(); ctx.arc(-54, 15, 5, 0, Math.PI * 2); fill("#FFD23F");
+      ctx.beginPath(); ctx.arc(54, 15, 5, 0, Math.PI * 2); fill("#FFD23F");
+    }
+    // hair on top
+    if (av.hair === "short" || av.hair === "long" || av.hair === "bun") {
+      ctx.beginPath(); ctx.ellipse(0, -36, 56, 36, 0, Math.PI, Math.PI * 2);
+      ctx.quadraticCurveTo(30, -40, -10, -30); ctx.quadraticCurveTo(-40, -26, -56, -36); fill(hair);
+    }
+    if (av.hair === "long") {
+      ctx.beginPath(); ctx.roundRect(-60, -36, 16, 70, 8); fill(hair);
+      ctx.beginPath(); ctx.roundRect(44, -36, 16, 70, 8); fill(hair);
+    }
+    if (av.hair === "curly") {
+      for (let i = 0; i <= 8; i++) {
+        const a = Math.PI + (i / 8) * Math.PI;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * 50, -20 + Math.sin(a) * 46, 17, 0, Math.PI * 2); fill(hair);
+      }
+    }
+    if (av.hair === "spiky") {
+      ctx.beginPath(); ctx.moveTo(-54, -30);
+      for (let i = 0; i <= 6; i++) {
+        const x = -54 + i * 18;
+        ctx.lineTo(x + 9, -78 + (i % 2) * 8); ctx.lineTo(x + 18, -38);
+      }
+      ctx.lineTo(54, -30); ctx.closePath(); fill(hair);
+    }
+    // eyebrows, eyes, mouth
+    ctx.strokeStyle = av.hair === "bald" ? "#5a3d2b" : hair; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-30, -24); ctx.lineTo(-12, -26); ctx.moveTo(12, -26); ctx.lineTo(30, -24); ctx.stroke();
+    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath(); ctx.arc(-20, -8, 6, 0, Math.PI * 2); ctx.arc(20, -8, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(-18, -10, 2, 0, Math.PI * 2); ctx.arc(22, -10, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#7a2e2e"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 18, 18, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
+    // mustache
+    if (av.mustache) {
+      ctx.fillStyle = av.hair === "bald" ? "#3b2a20" : hair;
+      ctx.beginPath();
+      ctx.moveTo(0, 18);
+      ctx.bezierCurveTo(-10, 8, -28, 10, -32, 22); ctx.bezierCurveTo(-20, 18, -10, 22, 0, 22);
+      ctx.bezierCurveTo(10, 22, 20, 18, 32, 22); ctx.bezierCurveTo(28, 10, 10, 8, 0, 18);
+      ctx.fill();
+    }
+    // glasses
+    if (av.glasses !== "none") {
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 4; ctx.fillStyle = "rgba(20,20,30,.85)";
+      ctx.beginPath();
+      if (av.glasses === "round") { ctx.arc(-20, -8, 15, 0, Math.PI * 2); ctx.moveTo(35, -8); ctx.arc(20, -8, 15, 0, Math.PI * 2); }
+      else { ctx.roundRect(-37, -21, 32, 25, 5); ctx.roundRect(5, -21, 32, 25, 5); }
+      if (av.glasses === "sun") ctx.fill();
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-5, -9); ctx.lineTo(5, -9); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(2, rad * .12); ctx.strokeStyle = "#FFE600"; ctx.stroke();
+  }
+
+  // character picker: the 5 friends + your saved avatars + "create"
+  const charsBox = document.getElementById("chars");
+  let pickBalls = [];
+  function renderPicker() {
+    pickBalls = [...CHARS, ...getPlayers().map(playerBall)];
+    charsBox.innerHTML = "";
+    pickBalls.forEach(ch => {
+      const b = document.createElement("button");
+      b.className = "char";
+      b.innerHTML = `<canvas width="220" height="220"></canvas><span>${esc(ch.name)}</span>`;
+      b.addEventListener("click", () => startGame(ch));
+      charsBox.appendChild(b);
+    });
+    const add = document.createElement("button");
+    add.className = "char add";
+    add.innerHTML = `<div class="plus">+</div><span>Create your avatar</span>`;
+    add.addEventListener("click", () => openAvatarMaker(() => renderPicker()));
+    charsBox.appendChild(add);
+    drawPickFaces();
+  }
+  function drawPickFaces() {
+    charsBox.querySelectorAll("canvas").forEach((cv, i) => {
+      const c = cv.getContext("2d");
+      c.clearRect(0, 0, 220, 220);
+      if (pickBalls[i]) drawFace(c, pickBalls[i], 110, 110, 104);
+    });
+  }
+  renderPicker();
+
+  // game state
+  const board = document.getElementById("board");
+  const g = board.getContext("2d");
+  const BW = 800, BH = 560;
+  const msg = document.getElementById("msg");
+  const ROW_COLORS = ["#FFE600", "#FFB000", "#FF6B3D", "#E8436E", "#9B5CFF", "#3DA5FF"];
+  const COLS = 10, GAP = 8, SIDE = 30, BRICK_H = 22;
+  const BRICK_W = (BW - SIDE * 2 - GAP * (COLS - 1)) / COLS;
+  const DANGER_Y = BH - 70;          // a brick touching this line costs a life
+  const LEVEL_SECONDS = 15;          // every 15 s the game gets harder
+
+  // ---- difficulty: everything grows with the level ----
+  const fallSpeed  = lvl => 14 + (lvl - 1) * 6;                  // px per second the bricks fall
+  const density    = lvl => Math.min(1, .35 + (lvl - 1) * .08);   // share of a new row that has bricks
+  const ballSpeed  = lvl => Math.min(620, 360 + (lvl - 1) * 25);
+
+  // ---- record, saved in this browser ----
+  const RECORD_KEY = "himymRecord";
+  function getRecord() {
+    try { return Number(localStorage.getItem(RECORD_KEY)) || 0; } catch (e) { return 0; }
+  }
+  function saveRecord(n) {
+    try { localStorage.setItem(RECORD_KEY, String(n)); } catch (e) {}
+  }
+  function showRecord() {
+    document.getElementById("recordNum").textContent = getRecord();
+  }
+  showRecord();
+
+  let rowCount = 0;
+  function spawnRow(y, lvl) {
+    const color = ROW_COLORS[rowCount++ % ROW_COLORS.length];
+    let made = 0;
+    for (let c = 0; c < COLS; c++) {
+      if (Math.random() < density(lvl)) {
+        S.bricks.push({ x: SIDE + c * (BRICK_W + GAP), y, color, alive: true });
+        made++;
+      }
+    }
+    if (!made) S.bricks.push({ x: SIDE + Math.floor(Math.random() * COLS) * (BRICK_W + GAP), y, color, alive: true });
+  }
+
+  let S = null;          // current game
+  let rafId = null;
+  let keys = {};
+
+  function newBall() {
+    S.ball = { x: S.paddle.x, y: S.paddle.y - S.ballR - 2, vx: 0, vy: 0, angle: 0, stuck: true };
+  }
+
+  function startGame(ball) {
+    S = {
+      char: ball, bricks: [], score: 0, lives: 3,
+      level: 1, time: 0, nextRowIn: 0, flash: 0,
+      speed: ballSpeed(1),
+      paddle: { x: BW / 2, y: BH - 34, w: 130, h: 14 },
+      ballR: 20, running: true,
+    };
+    rowCount = 0;
+    // three rows to start with, the rest will rain down
+    for (let r = 2; r >= 0; r--) spawnRow(20 + r * (BRICK_H + GAP), 1);
+    newBall();
+    document.getElementById("pick").style.display = "none";
+    document.getElementById("arena").classList.add("show");
+    document.getElementById("hud").style.visibility = "visible";
+    updateHud();
+    showMsg(`<h3>Ready, <span>${S.char.name}</span>?</h3>
+             <p>Bricks are falling from the sky, faster and faster.<br>Don't let them reach the red line!<br><br>Move with the mouse, your finger or the ← → keys.<br>Click, tap or press space to launch.</p>`);
+    cancelAnimationFrame(rafId);
+    let last = performance.now();
+    const loop = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.03);
+      last = now;
+      if (S && S.running) update(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function updateHud() {
+    document.getElementById("score").textContent = S.score;
+    document.getElementById("lives").textContent = "♥".repeat(S.lives) || "0";
+    document.getElementById("level").textContent = S.level;
+  }
+  function showMsg(html) { msg.innerHTML = html; msg.classList.remove("hidden"); }
+  function hideMsg() { msg.classList.add("hidden"); }
+
+  function launch() {
+    if (!S || !S.running) return;
+    hideMsg();
+    if (S.ball.stuck) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * .8;
+      S.ball.vx = Math.cos(a) * S.speed;
+      S.ball.vy = Math.sin(a) * S.speed;
+      S.ball.stuck = false;
+    }
+  }
+
+  function update(dt) {
+    const p = S.paddle, b = S.ball, R = S.ballR;
+
+    // paddle with keyboard
+    if (keys.ArrowLeft)  p.x -= 600 * dt;
+    if (keys.ArrowRight) p.x += 600 * dt;
+    p.x = Math.max(p.w / 2, Math.min(BW - p.w / 2, p.x));
+
+    if (S.flash > 0) S.flash -= dt;
+    if (b.stuck) { b.x = p.x; b.y = p.y - R - 2; return; }   // bricks wait while the ball is on the paddle
+
+    // ---- time, level and falling bricks ----
+    S.time += dt;
+    const lvl = 1 + Math.floor(S.time / LEVEL_SECONDS);
+    if (lvl !== S.level) {
+      S.level = lvl;
+      // speed the ball up to the new level, keeping its direction
+      const sp = Math.hypot(b.vx, b.vy), target = ballSpeed(lvl);
+      if (sp < target) { b.vx *= target / sp; b.vy *= target / sp; }
+      updateHud();
+    }
+    const fall = fallSpeed(S.level);
+    for (const br of S.bricks) if (br.alive) br.y += fall * dt;
+    S.nextRowIn -= fall * dt;
+    if (S.nextRowIn <= 0) {
+      spawnRow(-BRICK_H, S.level);
+      S.nextRowIn += BRICK_H + GAP;
+    }
+    // a brick reached the danger line: it breaks and you lose a life
+    for (const br of S.bricks) {
+      if (br.alive && br.y + BRICK_H >= DANGER_Y) {
+        br.alive = false;
+        S.lives--;
+        S.flash = .35;
+        updateHud();
+        if (S.lives <= 0) return endGame();
+      }
+    }
+    S.bricks = S.bricks.filter(br => br.alive);
+
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.angle += b.vx * dt * 0.02;
+
+    // walls
+    if (b.x < R)      { b.x = R;      b.vx = Math.abs(b.vx); }
+    if (b.x > BW - R) { b.x = BW - R; b.vx = -Math.abs(b.vx); }
+    if (b.y < R)      { b.y = R;      b.vy = Math.abs(b.vy); }
+
+    // paddle: the further from the centre you hit, the sharper the angle
+    if (b.vy > 0 && b.y + R >= p.y - p.h / 2 && b.y + R <= p.y + p.h && Math.abs(b.x - p.x) <= p.w / 2 + R * .6) {
+      const hit = (b.x - p.x) / (p.w / 2);
+      const a = -Math.PI / 2 + Math.max(-1, Math.min(1, hit)) * 1.05;
+      const sp = Math.hypot(b.vx, b.vy);
+      b.vx = Math.cos(a) * sp;
+      b.vy = Math.sin(a) * sp;
+      b.y = p.y - p.h / 2 - R;
+    }
+
+    // bricks
+    for (const br of S.bricks) {
+      if (!br.alive) continue;
+      const nx = Math.max(br.x, Math.min(b.x, br.x + BRICK_W));
+      const ny = Math.max(br.y, Math.min(b.y, br.y + BRICK_H));
+      const dx = b.x - nx, dy = b.y - ny;
+      if (dx * dx + dy * dy < R * R) {
+        br.alive = false;
+        S.score += 10 * S.level;   // bricks are worth more at higher levels
+        if (Math.abs(dx) > Math.abs(dy)) b.vx = Math.sign(dx || -b.vx) * Math.abs(b.vx);
+        else b.vy = Math.sign(dy || -b.vy) * Math.abs(b.vy);
+        updateHud();
+        break;
+      }
+    }
+
+    // fell off the bottom
+    if (b.y - R > BH) {
+      S.lives--;
+      updateHud();
+      S.flash = .35;
+      if (S.lives <= 0) return endGame();
+      newBall();
+      showMsg(`<h3>Oops!</h3><p>Click, tap or press space to launch again.</p>`);
+    }
+  }
+
+  function endGame() {
+    S.running = false;
+    const old = getRecord();
+    const isRecord = S.score > old;
+    if (isRecord) { saveRecord(S.score); showRecord(); }
+    // saved players: keep their best game score for the leaderboard
+    let playerLine = "";
+    if (S.char.playerId) {
+      let improved = false;
+      updatePlayer(S.char.playerId, p => {
+        if (S.score > (p.gameBest || 0)) { p.gameBest = S.score; improved = true; }
+      });
+      playerLine = improved ? `<br>New personal best for ${esc(S.char.name)}! Saved to the leaderboard.` : "";
+    }
+    showMsg(`
+      <h3>${isRecord ? `<span>LEGEN</span>…wait for it…<span>DARY!</span>` : "Game over"}</h3>
+      <p>${esc(S.char.name)} scored <b style="color:#FFE600">${S.score}</b> points and reached level <b style="color:#FFE600">${S.level}</b>.<br>
+         ${isRecord ? "New record! 🏆" : `Your record is ${old}. Challenge accepted?`}${playerLine}</p>
+      <div class="row">
+        <button class="btn" id="again">Play again</button>
+        <button class="btn" id="change">Change character</button>
+      </div>`);
+    const ball = S.char;
+    document.getElementById("again").onclick = (e) => { e.stopPropagation(); startGame(ball); };
+    document.getElementById("change").onclick = (e) => { e.stopPropagation(); showPicker(); };
+  }
+
+  function draw() {
+    g.clearRect(0, 0, BW, BH);
+    if (!S) return;
+    // red flash when you lose a life
+    if (S.flash > 0) { g.fillStyle = `rgba(255,40,60,${S.flash})`; g.fillRect(0, 0, BW, BH); }
+    // danger line
+    g.save();
+    g.setLineDash([10, 8]); g.strokeStyle = "rgba(255,80,90,.55)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, DANGER_Y); g.lineTo(BW, DANGER_Y); g.stroke();
+    g.restore();
+    for (const br of S.bricks) {
+      if (!br.alive) continue;
+      g.fillStyle = br.color;
+      g.beginPath(); g.roundRect(br.x, br.y, BRICK_W, BRICK_H, 6); g.fill();
+    }
+    const p = S.paddle;
+    g.fillStyle = "#FFE600";
+    g.beginPath(); g.roundRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, 7); g.fill();
+    drawFace(g, S.char, S.ball.x, S.ball.y, S.ballR, S.ball.angle);
+  }
+
+  // controls
+  function movePaddle(clientX) {
+    if (!S) return;
+    const r = board.getBoundingClientRect();
+    S.paddle.x = (clientX - r.left) / r.width * BW;
+  }
+  board.addEventListener("mousemove", e => movePaddle(e.clientX));
+  board.addEventListener("touchmove", e => { e.preventDefault(); movePaddle(e.touches[0].clientX); }, { passive: false });
+  board.addEventListener("touchstart", e => { movePaddle(e.touches[0].clientX); launch(); }, { passive: true });
+  board.addEventListener("click", launch);
+  msg.addEventListener("click", () => { if (S && S.running) launch(); });
+  window.addEventListener("keydown", e => {
+    if (!document.getElementById("game").classList.contains("show")) return;
+    if (e.target.tagName === "INPUT") return;   // typing a name, not playing
+    keys[e.key] = true;
+    if (e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight") e.preventDefault();
+    if (e.key === " ") launch();
+  });
+  window.addEventListener("keyup", e => { keys[e.key] = false; });
+
+  function showPicker() {
+    cancelAnimationFrame(rafId);
+    S = null;
+    document.getElementById("arena").classList.remove("show");
+    document.getElementById("hud").style.visibility = "hidden";
+    document.getElementById("pick").style.display = "";
+    renderPicker();
+  }
+
+  function openGame() {
+    const game = document.getElementById("game");
+    showPicker();
+    game.classList.add("show");
+    requestAnimationFrame(() => game.classList.add("visible"));
+  }
+
+  document.getElementById("gameBack").addEventListener("click", () => {
+    const game = document.getElementById("game");
+    game.classList.remove("visible");
+    cancelAnimationFrame(rafId);
+    S = null;
+    setTimeout(() => { game.classList.remove("show"); resetButtons(); }, 400);
+  });
+
+  /* ------------------------------------------------------------------
+     7. SHARED: opening / closing the Legendary? and quiz screens
+     ------------------------------------------------------------------ */
+  function openOverlay(id) {
+    const o = document.getElementById(id);
+    o.classList.add("show");
+    requestAnimationFrame(() => o.classList.add("visible"));
+  }
+  document.querySelectorAll("[data-close]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const o = document.getElementById(btn.dataset.close);
+      o.classList.remove("visible");
+      clearTimeout(thinkTimer);
+      setTimeout(() => { o.classList.remove("show"); resetButtons(); }, 400);
+    })
+  );
+
+  /* ------------------------------------------------------------------
+     8. LEGENDARY?
+     ------------------------------------------------------------------ */
+  // The comment depends on what you wrote: each topic has its own words
+  // (Italian and English) and its own comments. Add or edit freely.
+  const TOPICS = [
+    { name: "suit", words: ["suit", "abito elegante", "completo", "giacca", "cravatta", "tie", "blazer", "tuxedo", "smoking"],
+      yes: ["A suit is never the wrong answer. It's the answer to every question, including this one.",
+            "Nothing suits you like a suit. Literally. Do it, and do it in a three-piece."],
+      no:  ["Ha, just kidding. A suit is always legendary. Suit up."] },
+    { name: "study", words: ["esame", "exam", "studi", "study", "universit", "tesi", "thesis", "lezion", "lecture", "class", "homework", "compit", "deadline", "consegna", "progetto", "project", "nova"],
+      yes: ["Future you, diploma in hand, is already telling the story of tonight. Make it a good chapter.",
+            "Grades are temporary, legends are forever. But maybe bring your notes, just in case.",
+            "Bold move. The best stories start with \"I had an exam the next day, but…\""],
+      no:  ["The library called. It misses you and so does your GPA. Open the book, you can be legendary on Friday.",
+            "Even Barney had a plan. Your plan right now is called \"studying\". Suit up and open the slides.",
+            "You know what's legendary? Passing. Go."] },
+    { name: "party", words: ["uscire", "esco", "usciamo", "festa", "party", "parties", "serata", "club", "discoteca", "night out", "going out", "go out", "aperitiv", "ballare", "dance", "concerto", "concert"],
+      yes: ["Tonight is the night. Text the group: \"Suit up, we're going out.\" No excuses accepted.",
+            "Nothing good happens after 2 a.m., so you have until exactly 1:59. Make it count.",
+            "Wait for it… this is going to be one of THOSE nights. Charge your phone, you'll need photos."],
+      no:  ["Your couch, your blanket and a series you've seen ten times are calling. Answer them.",
+            "Sometimes the most legendary move is going home at a reasonable time. Rare, but real.",
+            "Not tonight. Save the energy for a night that deserves your best suit."] },
+    { name: "drink", words: ["bere", "drink", "shot", "birra", "beer", "vino", "wine", "cocktail", "tequila", "spritz", "gin", "whisky", "sbronz", "brindis"],
+      yes: ["Cheers! One rule: water between every round. Legends stay standing.",
+            "Raise a glass, then drink a glass of water. That's the legendary combo."],
+      no:  ["Your liver has filed a formal complaint. The court rules: not legendary.",
+            "Tomorrow-you is begging. Listen to tomorrow-you, they've seen things."] },
+    { name: "love", words: ["ex", "crush", "date", "appuntament", "bacio", "baci", "kiss", "fidanzat", "boyfriend", "girlfriend", "amore", "love", "scriver", "text", "messaggio", "message", "single", "tinder", "hinge", "flirt", "innamorat", "relazione", "relationship"],
+      yes: ["Go for it. Worst case, you get a great story. Best case, you get a story you'll tell your kids for nine seasons.",
+            "Be bold, be charming, be yourself, but in a slightly better outfit.",
+            "Love doesn't make sense, so stop overthinking it. Make the move."],
+      no:  ["Put. The phone. Down. Nothing good gets texted after 2 a.m., and this applies at any hour.",
+            "Ask yourself: would your friends approve? Exactly. They'd stage an intervention.",
+            "Think about it for one more day. If it still feels right tomorrow, ask the umbrella again."] },
+    { name: "food", words: ["mangia", "eat", "food", "pizza", "kebab", "cena", "dinner", "pranzo", "lunch", "pasta", "sushi", "dolce", "dessert", "gelato", "burger", "panino", "sandwich", "dieta", "diet", "colazione", "breakfast", "snack"],
+      yes: ["Absolutely. Great decisions start with great food. Order the large one.",
+            "Food is love, and this is clearly true love. Treat yourself, you've earned it.",
+            "Marshall would approve, and he knows food."],
+      no:  ["Your fridge already has three half-finished things in it. Be a hero and finish those first.",
+            "Delicious, maybe. Legendary, no. Add some vegetables and ask again."] },
+    { name: "money", words: ["compra", "buy", "shopping", "soldi", "money", "spend", "spender", "scarpe", "shoes", "borsa", "bag", "zara", "amazon", "saldi", "sale", "acquist", "order online", "ordinare online"],
+      yes: ["Buy it. You only live once, and you'll look fantastic doing it.",
+            "Treat yourself. Just don't check your bank app for 48 hours."],
+      no:  ["Your bank account just sent a distress signal. Put it in the cart and wait a week.",
+            "Lily would buy it too, and look how that turned out. Think of the credit card."] },
+    { name: "work", words: ["lavoro", "job", "work", "colloqui", "interview", "capo", "boss", "stage", "internship", "cv", "resume", "candidatur", "application", "promozione", "promotion", "meeting", "riunione", "linkedin"],
+      yes: ["Walk in like you already own the company. Confidence is 90% of a legendary career.",
+            "Do it. Future CEO energy detected. Wear the good blazer.",
+            "Remember: if they don't hire you, it's their loss, and a great story for you."],
+      no:  ["Sleep on it, polish the CV, and come back tomorrow with a better plan.",
+            "Maybe don't send that email right now. Draft it, breathe, read it again in the morning."] },
+    { name: "sport", words: ["palestra", "gym", "corr", "run", "calcio", "football", "soccer", "partita", "match", "allenament", "workout", "juve", "stadio", "stadium", "padel", "tennis", "nuot", "swim", "yoga", "bici", "bike"],
+      yes: ["Sweat now, brag later. That's the rule.",
+            "Go! Future you will thank you, present you will complain the whole time. Worth it.",
+            "Absolutely. Nothing beats the feeling of winning, except telling everyone afterwards."],
+      no:  ["Your muscles have requested a rest day. Respect the muscles.",
+            "Not legendary today. Stretch, hydrate, try again tomorrow, champion."] },
+    { name: "sleep", words: ["dormi", "sleep", "sveglia", "alarm", "nap", "pisolin", "letto", "bed", "alzar", "wake up", "svegliar", "riposo", "rest"],
+      yes: ["Sleep is the secret weapon of every legend. Go to bed, wake up awesome.",
+            "A well-rested you is a dangerous you."],
+      no:  ["You'll sleep when the story is over. Get up and make something happen.",
+            "Snoozing for the fifth time is not a strategy. Rise and shine, legend."] },
+    { name: "travel", words: ["viagg", "trip", "travel", "volo", "flight", "vacanz", "holiday", "vacation", "weekend", "partire", "aereo", "plane", "treno", "train", "road trip", "erasmus"],
+      yes: ["Pack your bags. The best stories never happen at home.",
+            "Book it before you change your mind, and bring the good camera.",
+            "Go. In twenty years you won't remember the money, you'll remember the trip."],
+      no:  ["Not now. Check the bank account, check the calendar, then ask the umbrella again.",
+            "Not legendary yet. Plan it properly: a legendary trip deserves a legendary itinerary."] },
+  ];
+  const GENERIC = {
+    yes: ["Do it. Then tell the story a thousand times. That's what legends do.",
+          "The umbrella has spoken: go for it, and make sure your friends are there to see it.",
+          "Bold, a bit crazy and totally worth a story. Exactly how it should be."],
+    no:  ["It's not a terrible idea, it's just not THE idea. Keep thinking.",
+          "Hmm, no. Sleep on it, and if it still sounds good tomorrow, ask again.",
+          "Even a great story needs a better plot than this."],
+  };
+
+  function normalize(s) {
+    return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+  // same question -> same answer (the umbrella never changes its mind)
+  function hashText(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function findTopic(text) {
+    const t = " " + normalize(text) + " ";
+    // short words must start a word ("tie" shouldn't match "parties"),
+    // and "ex" must be a whole word, otherwise "exam" would count as love
+    return TOPICS.find(tp => tp.words.some(w => {
+      if (w === "ex") return /\bex\b/.test(t);
+      if (w.length <= 4) return new RegExp("\\b" + w).test(t);
+      return t.includes(w);
+    }));
+  }
+
+  const BIG_UMBRELLA = UMBRELLA_SVG;
+  document.getElementById("bigUmbrella").innerHTML = BIG_UMBRELLA;
+  let thinkTimer = null;
+
+  function lgStep(id) {
+    ["lgAsk", "lgThink", "lgResult"].forEach(s => document.getElementById(s).hidden = s !== id);
+  }
+
+  document.getElementById("lgForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("lgInput");
+    const q = input.value.trim();
+    if (!q) {
+      input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+      input.focus();
+      return;
+    }
+    lgStep("lgThink");
+    thinkTimer = setTimeout(() => showVerdict(q), 2600);
+  });
+
+  function showVerdict(q) {
+    const topic = findTopic(q);
+    const h = hashText(normalize(q));
+    const yes = topic && topic.name === "suit" ? true : (h % 100) < 55;
+    const pool = (topic || GENERIC)[yes ? "yes" : "no"];
+    const comment = pool[(h >>> 8) % pool.length];
+
+    document.getElementById("lgAsked").textContent = `“${q}”`;
+    const v = document.getElementById("lgVerdict");
+    v.className = yes ? "verdict-yes" : "verdict-no";
+    v.textContent = yes ? "LEGEN… wait for it… DARY!" : "Not legendary.";
+    document.getElementById("lgComment").textContent = comment;
+    lgStep("lgResult");
+
+    if (yes) {
+      // celebration: umbrellas out of the verdict
+      const r = v.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (let i = 0; i < 24; i++) setTimeout(() => launchUmbrella(cx, cy), i * 40);
+    }
+  }
+
+  document.getElementById("lgAgain").addEventListener("click", () => {
+    const input = document.getElementById("lgInput");
+    input.value = "";
+    lgStep("lgAsk");
+    input.focus();
+  });
+
+  const legendBtn = document.getElementById("legendBtn");
+  legendBtn.addEventListener("click", () => umbrellaBurst(legendBtn, () => {
+    document.getElementById("lgInput").value = "";
+    lgStep("lgAsk");
+    openOverlay("legendary");
+    setTimeout(() => document.getElementById("lgInput").focus(), 300);
+  }));
+
+  /* ------------------------------------------------------------------
+     9. WHICH CHARACTER ARE YOU?
+     ------------------------------------------------------------------ */
+  // Each answer secretly gives a point to one character. The order is shuffled every time.
+  const QUIZ = [
+    { q: "You find a €20 note on the street. What happens next?",
+      a: [ ["You google the history of the street you found it on.", "Ted"],
+           ["You look for the owner for ten minutes, then spend it on the biggest sandwich in town.", "Marshall"],
+           ["Straight into a vintage shop. By the time you leave, it has somehow become €200.", "Lily"],
+           ["Shooting range. Obviously.", "Robin"],
+           ["You bet it on something ridiculous and walk away with €100.", "Barney"] ] },
+    { q: "Your Sunday morning soundtrack is…",
+      a: [ ["A podcast about bridges, while you sketch… bridges.", "Ted"],
+           ["You, singing loudly about whatever you're doing right now. \"I'm making toast, toast, toast…\"", "Marshall"],
+           ["A children's song stuck in your head since Friday, and you've accepted it.", "Lily"],
+           ["A 90s pop hit you secretly loved as a teenager and will deny ever knowing.", "Robin"],
+           ["Silence. Total silence. You're still recovering from Saturday.", "Barney"] ] },
+    { q: "Pick a superpower, but only for one day.",
+      a: [ ["Knowing exactly how your story ends.", "Ted"],
+           ["Eating anything you want with zero consequences.", "Marshall"],
+           ["Reading minds. You'd know everyone's secrets… and keep almost all of them.", "Lily"],
+           ["Never having to talk about your feelings, ever again.", "Robin"],
+           ["Changing outfit instantly, superhero style.", "Barney"] ] },
+    { q: "What's in your fridge right now?",
+      a: [ ["A fancy cheese with a name you can't pronounce, and a lecture about it.", "Ted"],
+           ["Leftovers from three different takeaways. All yours. All delicious.", "Marshall"],
+           ["A secret snack stash with your name on it. Touch it and see what happens.", "Lily"],
+           ["Beer, ice and a jar of maple syrup. That's it.", "Robin"],
+           ["Champagne. Only champagne. You eat out.", "Barney"] ] },
+    { q: "Your friends forget your birthday. You…",
+      a: [ ["Prepare a long, heartfelt speech about friendship and deliver it at the bar.", "Ted"],
+           ["Say \"it's fine\", then cry a little during a movie trailer.", "Marshall"],
+           ["Remember exactly who forgot. Revenge will come, slowly and beautifully.", "Lily"],
+           ["Feel relieved. Birthdays are overrated anyway.", "Robin"],
+           ["Throw yourself a party so legendary they'll never forget again.", "Barney"] ] },
+  ];
+
+  const RESULTS = {
+    Ted:      "The hopeless romantic with a heart full of big dreams and a head full of fun facts. You believe in destiny and great architecture, and you'll tell a story with a lot of detail. Every single detail.",
+    Marshall: "The big-hearted one. Loyal, emotional, a little bit goofy and always hungry. You'd do anything for your friends, and you'd probably write them a song about it.",
+    Lily:     "The friend who sees everything. Sweet on the outside, a master strategist on the inside. You give the best advice, hold the best grudges and have impeccable taste (and expensive habits).",
+    Robin:    "Cool, independent and allergic to feelings. You'd rather go to the shooting range than talk it out, and you have a mysterious past you'd prefer nobody ever found out about.",
+    Barney:   "Confident, dramatic and always ready for a challenge. Life for you is a series of legendary stories, preferably told while wearing a suit. Challenge accepted, always.",
+  };
+
+  let qzIndex = 0, qzScore = {};
+  const shuffle = arr => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+
+  function startQuiz() {
+    qzIndex = 0;
+    qzScore = { Ted: 0, Marshall: 0, Lily: 0, Robin: 0, Barney: 0 };
+    document.getElementById("qzQuestion").hidden = false;
+    document.getElementById("qzResult").hidden = true;
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const item = QUIZ[qzIndex];
+    document.getElementById("qzCount").textContent = `Question ${qzIndex + 1} of ${QUIZ.length}`;
+    document.getElementById("qzText").textContent = item.q;
+    const box = document.getElementById("qzAnswers");
+    box.innerHTML = "";
+    shuffle(item.a).forEach(([text, who]) => {
+      const b = document.createElement("button");
+      b.className = "answer";
+      b.textContent = text;
+      b.addEventListener("click", () => {
+        qzScore[who]++;
+        qzIndex++;
+        if (qzIndex < QUIZ.length) showQuestion(); else showResult();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function showResult() {
+    const best = Math.max(...Object.values(qzScore));
+    const tied = Object.keys(qzScore).filter(k => qzScore[k] === best);
+    const who = tied[Math.floor(Math.random() * tied.length)];
+    const ch = CHARS.find(c => c.name === who);
+    const cv = document.getElementById("qzFace");
+    const c = cv.getContext("2d");
+    c.clearRect(0, 0, 320, 320);
+    drawFace(c, ch, 160, 160, 150);
+    document.getElementById("qzName").innerHTML = `<span>${who}</span>`;
+    document.getElementById("qzDesc").textContent = RESULTS[who];
+    document.getElementById("qzQuestion").hidden = true;
+    document.getElementById("qzResult").hidden = false;
+    const r = cv.getBoundingClientRect();
+    for (let i = 0; i < 20; i++) setTimeout(() => launchUmbrella(r.left + r.width / 2, r.top + r.height / 2), i * 45);
+  }
+
+  document.getElementById("qzAgain").addEventListener("click", startQuiz);
+
+  const quizBtn = document.getElementById("quizBtn");
+  quizBtn.addEventListener("click", () => umbrellaBurst(quizBtn, () => {
+    startQuiz();
+    openOverlay("quiz");
+  }));
+
+  /* ------------------------------------------------------------------
+     10. AVATAR MAKER
+     ------------------------------------------------------------------ */
+  const AV_OPTS = {
+    skin:      ["#FFE0C4", "#F5C9A0", "#E0AC80", "#C68A5C", "#8D5A3B", "#5C3A24"],
+    hair:      [["short", "Short"], ["long", "Long"], ["curly", "Curly"], ["bun", "Bun"], ["spiky", "Spiky"], ["bald", "Bald"]],
+    hairColor: ["#1b1b1b", "#4a2f1d", "#8b5a2b", "#d9b26a", "#c2452d", "#b8b8b8", "#e86fb0", "#3d7bff"],
+    glasses:   [["none", "No"], ["round", "Round"], ["square", "Square"], ["sun", "Sunglasses"]],
+    mustache:  [[false, "No"], [true, "Yes"]],
+    earrings:  [[false, "No"], [true, "Yes"]],
+  };
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  let avState = null, avDone = null;
+
+  function renderAvatarOptions() {
+    document.querySelectorAll("#avatar [data-key]").forEach(box => {
+      const key = box.dataset.key;
+      box.innerHTML = "";
+      AV_OPTS[key].forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        if (box.classList.contains("swatches")) {
+          b.className = "swatch" + (avState[key] === opt ? " on" : "");
+          b.style.background = opt;
+          b.title = opt;
+          b.onclick = () => { avState[key] = opt; renderAvatarOptions(); };
+        } else {
+          const [val, label] = opt;
+          b.className = "chip" + (avState[key] === val ? " on" : "");
+          b.textContent = label;
+          b.onclick = () => { avState[key] = val; renderAvatarOptions(); };
+        }
+        box.appendChild(b);
+      });
+    });
+    const cv = document.getElementById("avPreview");
+    const c = cv.getContext("2d");
+    c.clearRect(0, 0, 360, 360);
+    drawAvatar(c, avState, 180, 180, 170);
+  }
+
+  // opens the maker; "done" receives the new player when saved
+  function openAvatarMaker(done) {
+    avDone = done;
+    avState = {
+      skin: pickOne(AV_OPTS.skin), hair: pickOne(AV_OPTS.hair)[0], hairColor: pickOne(AV_OPTS.hairColor),
+      glasses: "none", mustache: false, earrings: false,
+    };
+    document.getElementById("avName").value = "";
+    document.getElementById("avErr").textContent = "";
+    renderAvatarOptions();
+    openOverlay("avatar");
+    setTimeout(() => document.getElementById("avName").focus(), 300);
+  }
+  function closeAvatarMaker() {
+    const o = document.getElementById("avatar");
+    o.classList.remove("visible");
+    setTimeout(() => o.classList.remove("show"), 400);
+  }
+
+  document.getElementById("avSave").addEventListener("click", () => {
+    const name = document.getElementById("avName").value.trim();
+    const err = document.getElementById("avErr");
+    if (!name) { err.textContent = "Give your avatar a name first."; return; }
+    if (findPlayerByName(name)) { err.textContent = `"${name}" already exists. Pick another name.`; return; }
+    const player = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name, avatar: { ...avState }, gameBest: 0, slapTotal: 0, slapCount: 0,
+    };
+    const list = getPlayers(); list.push(player); savePlayers(list);
+    closeAvatarMaker();
+    if (avDone) avDone(player);
+  });
+  document.getElementById("avCancel").addEventListener("click", closeAvatarMaker);
+  document.getElementById("avName").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("avSave").click();
+  });
+
+  /* ------------------------------------------------------------------
+     11. SLAP BET
+     ------------------------------------------------------------------ */
+  // the 4 rating questions: change them freely
+  const SLAP_QUESTIONS = [
+    { q: "🔊 The sound. How far did the echo travel?",            hint: "1 = a polite pat on the cheek · 10 = heard in the next building" },
+    { q: "🎯 Technique. Wrist snap, aim and follow-through.",     hint: "1 = mostly missed the face · 10 = textbook form, frame it" },
+    { q: "🎭 The reaction. How dramatic was the victim?",         hint: "1 = didn't even blink · 10 = full spin, fell onto the couch" },
+    { q: "⏳ Legacy. Will people still talk about it in 10 years?", hint: "1 = forgotten by dinner · 10 = retold every Thanksgiving forever" },
+  ];
+
+  let slPeople = [];          // { name, playerId? }
+  let slPair = null;          // { slapper, victim }
+  let slVotes = [];
+  let slTimers = [];
+
+  function slStep(id) {
+    ["slNames", "slDrawStep", "slRateStep", "slSuspense", "slFinal"].forEach(s =>
+      document.getElementById(s).hidden = s !== id);
+  }
+  function clearSlTimers() { slTimers.forEach(t => clearTimeout(t)); slTimers = []; }
+  const later = (fn, ms) => slTimers.push(setTimeout(fn, ms));
+
+  function renderSlNames() {
+    const list = document.getElementById("slList");
+    list.innerHTML = "";
+    slPeople.forEach((p, i) => {
+      const chip = document.createElement("span");
+      chip.className = "namechip" + (p.playerId ? " saved" : "");
+      chip.innerHTML = `${esc(p.name)} <button type="button" title="Remove">×</button>`;
+      chip.querySelector("button").onclick = () => { slPeople.splice(i, 1); renderSlNames(); };
+      list.appendChild(chip);
+    });
+    // saved players not yet added
+    const reg = document.getElementById("slRegulars");
+    const missing = getPlayers().filter(p => !slPeople.some(x => x.playerId === p.id));
+    reg.innerHTML = missing.length ? "<small>Regulars:</small>" : "";
+    missing.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = "+ " + p.name;
+      b.onclick = () => { slPeople.push({ name: p.name, playerId: p.id }); renderSlNames(); };
+      reg.appendChild(b);
+    });
+    document.getElementById("slErr").textContent = "";
+  }
+
+  document.getElementById("slForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("slInput");
+    const name = input.value.trim();
+    if (!name) return;
+    if (slPeople.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      document.getElementById("slErr").textContent = `${name} is already in.`;
+      return;
+    }
+    const saved = findPlayerByName(name);
+    slPeople.push(saved ? { name: saved.name, playerId: saved.id } : { name });
+    input.value = "";
+    renderSlNames();
+    input.focus();
+  });
+
+  document.getElementById("slNewPlayer").addEventListener("click", () =>
+    openAvatarMaker(p => { slPeople.push({ name: p.name, playerId: p.id }); renderSlNames(); }));
+
+  // names spin like a slot machine, slowing down, then stop on the winner
+  function rollName(el, names, finalName, duration, onEnd) {
+    const start = performance.now();
+    let i = 0;
+    const tick = () => {
+      const t = (performance.now() - start) / duration;
+      if (t >= 1) { el.textContent = finalName; onEnd && onEnd(); return; }
+      el.textContent = names[i++ % names.length];
+      later(tick, 40 + t * t * 260);
+    };
+    tick();
+  }
+
+  function drawSlap() {
+    if (slPeople.length < 2) {
+      document.getElementById("slErr").textContent = "You need at least two names for a slap bet.";
+      return;
+    }
+    clearSlTimers();
+    const shuffled = shuffle(slPeople);
+    slPair = { slapper: shuffled[0], victim: shuffled[1] };
+    const names = shuffle(slPeople.map(p => p.name));
+    const sEl = document.getElementById("slSlapper"), vEl = document.getElementById("slVictim");
+    sEl.textContent = "?"; vEl.textContent = "?";
+    document.getElementById("slBang").hidden = true;
+    document.getElementById("slAfterDraw").hidden = true;
+    const status = document.getElementById("slStatus");
+    status.hidden = false;
+    status.textContent = "Who's slapping?";
+    slStep("slDrawStep");
+
+    rollName(sEl, names, slPair.slapper.name, 2200, () => {
+      status.textContent = "And who's getting slapped?";
+      later(() => rollName(vEl, names, slPair.victim.name, 2200, () => {
+        status.textContent = "Wait for it…";
+        later(slapAnimation, 900);
+      }), 500);
+    });
+  }
+
+  function slapAnimation() {
+    const hand = document.getElementById("slHand");
+    hand.classList.remove("swing"); void hand.offsetWidth; hand.classList.add("swing");
+    later(() => {
+      const bang = document.getElementById("slBang");
+      bang.hidden = false;
+      const panel = document.querySelector("#slap .panel");
+      panel.classList.remove("shakeBig"); void panel.offsetWidth; panel.classList.add("shakeBig");
+      document.getElementById("slStatus").textContent = `${slPair.slapper.name} slapped ${slPair.victim.name}!`;
+      document.getElementById("slAfterDraw").hidden = false;
+    }, 350);
+  }
+
+  document.getElementById("slDraw").addEventListener("click", drawSlap);
+  document.getElementById("slRedraw").addEventListener("click", drawSlap);
+
+  // rating
+  function showSlapQuestion() {
+    const i = slVotes.length;
+    const item = SLAP_QUESTIONS[i];
+    document.getElementById("slQCount").textContent = `Rate the slap · ${i + 1} of ${SLAP_QUESTIONS.length}`;
+    document.getElementById("slQText").textContent = item.q;
+    document.getElementById("slQHint").textContent = item.hint;
+    const r = document.getElementById("slRange");
+    r.value = 5;
+    document.getElementById("slRangeVal").textContent = "5";
+    document.getElementById("slNext").textContent = i === SLAP_QUESTIONS.length - 1 ? "Final score" : "Next";
+    slStep("slRateStep");
+  }
+  document.getElementById("slRange").addEventListener("input", e =>
+    document.getElementById("slRangeVal").textContent = e.target.value);
+
+  document.getElementById("slRate").addEventListener("click", () => {
+    clearSlTimers();
+    slVotes = [];
+    showSlapQuestion();
+  });
+
+  document.getElementById("slNext").addEventListener("click", () => {
+    slVotes.push(Number(document.getElementById("slRange").value));
+    if (slVotes.length < SLAP_QUESTIONS.length) showSlapQuestion();
+    else slapSuspense();
+  });
+
+  function slapSuspense() {
+    const final = Math.round(slVotes.reduce((a, b) => a + b, 0) / slVotes.length * 10) / 10;
+    slStep("slSuspense");
+    const roll = document.getElementById("slRolling");
+    const text = document.getElementById("slSusText");
+    const lines = ["The judges are deliberating…", "Checking the replay…", "Measuring the echo…", "Wait for it…"];
+    const start = performance.now(), duration = 4200;
+    const tick = () => {
+      const t = (performance.now() - start) / duration;
+      if (t >= 1) return showSlapFinal(final);
+      roll.textContent = (1 + Math.random() * 9).toFixed(1);
+      text.textContent = lines[Math.min(lines.length - 1, Math.floor(t * lines.length))];
+      later(tick, 50 + t * t * 300);
+    };
+    tick();
+  }
+
+  function slapVerdict(s) {
+    if (s >= 9.5) return "LEGEN… wait for it… DARY SLAP!";
+    if (s >= 8)   return "A slap for the history books.";
+    if (s >= 6.5) return "Now THAT's a slap.";
+    if (s >= 5)   return "Respectable. Solid. Slightly forgettable.";
+    if (s >= 3)   return "More of a pat than a slap, honestly.";
+    return "Was that a slap or a high five to the face?";
+  }
+
+  function showSlapFinal(score) {
+    document.getElementById("slScore").textContent = score.toFixed(1);
+    document.getElementById("slVerdict").textContent = slapVerdict(score);
+    const labels = ["Sound", "Technique", "Reaction", "Legacy"];
+    document.getElementById("slBreak").textContent =
+      `${slPair.slapper.name} → ${slPair.victim.name} · ` + slVotes.map((v, i) => `${labels[i]} ${v}`).join(" · ");
+
+    // points for the slapper, if they're a saved player
+    let savedMsg = "";
+    if (slPair.slapper.playerId) {
+      const p = updatePlayer(slPair.slapper.playerId, pl => {
+        pl.slapTotal = Math.round(((pl.slapTotal || 0) + score) * 10) / 10;
+        pl.slapCount = (pl.slapCount || 0) + 1;
+      });
+      if (p) savedMsg = `+${Math.round(score * 100)} slap points for ${p.name} on the leaderboard.`;
+    } else {
+      savedMsg = `${slPair.slapper.name} isn't a saved player, so no points this time. Create an avatar to join the leaderboard.`;
+    }
+    document.getElementById("slSavedMsg").textContent = savedMsg;
+    slStep("slFinal");
+    if (score >= 8) {
+      const r = document.getElementById("slScore").getBoundingClientRect();
+      for (let i = 0; i < 26; i++) later(() => launchUmbrella(r.left + r.width / 2, r.top + r.height / 2), i * 40);
+    }
+  }
+
+  document.getElementById("slAgain").addEventListener("click", drawSlap);
+  document.getElementById("slChange").addEventListener("click", () => { clearSlTimers(); renderSlNames(); slStep("slNames"); });
+
+  const slapBtn = document.getElementById("slapBtn");
+  slapBtn.addEventListener("click", () => umbrellaBurst(slapBtn, () => {
+    clearSlTimers();
+    renderSlNames();
+    slStep("slNames");
+    openOverlay("slap");
+  }));
+  // stop any running animation when leaving
+  document.querySelector('[data-close="slap"]').addEventListener("click", clearSlTimers);
+
+  /* ------------------------------------------------------------------
+     12. LEADERBOARD
+     ------------------------------------------------------------------ */
+  const gamePts  = p => p.gameBest || 0;
+  const slapPts  = p => Math.round((p.slapTotal || 0) * 100);
+  const totalPts = p => gamePts(p) + slapPts(p);
+  const MODES = { total: totalPts, game: gamePts, slap: slapPts };
+
+  function renderRanking() {
+    const mode = document.getElementById("rkMode").value;
+    const score = MODES[mode];
+    const list = getPlayers().sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+    const box = document.getElementById("rkList");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.innerHTML = `<p class="empty">No players yet. Create an avatar with "+ New player", or from the game and the Slap Bet.</p>`;
+      return;
+    }
+    list.forEach((p, i) => {
+      const first = i === 0 && score(p) > 0;
+      const row = document.createElement("div");
+      row.className = "rk" + (first ? " first" : "");
+      const avg = p.slapCount ? ` (avg ${(p.slapTotal / p.slapCount).toFixed(1)})` : "";
+      row.innerHTML = `
+        <div class="pos">${first ? "👑" : i + 1}</div>
+        <canvas width="144" height="144"></canvas>
+        <div>
+          ${first ? `<span class="legend-title">LEGEND</span>` : ""}
+          <span class="nm">${esc(p.name)}</span>
+          <span class="det">Game best ${gamePts(p)} · ${p.slapCount || 0} slap${p.slapCount === 1 ? "" : "s"}${avg}</span>
+        </div>
+        <div class="pts">${score(p)}</div>
+        <button class="del" type="button">Delete</button>`;
+      drawAvatar(row.querySelector("canvas").getContext("2d"), p.avatar, 72, 72, 66);
+      const del = row.querySelector(".del");
+      del.onclick = () => {
+        if (!del.classList.contains("sure")) { del.classList.add("sure"); del.textContent = "Sure?"; return; }
+        savePlayers(getPlayers().filter(x => x.id !== p.id));
+        renderRanking();
+      };
+      box.appendChild(row);
+    });
+  }
+
+  document.getElementById("rkMode").addEventListener("change", renderRanking);
+  document.getElementById("rkNew").addEventListener("click", () => openAvatarMaker(() => renderRanking()));
+
+  const rankBtn = document.getElementById("rankBtn");
+  rankBtn.addEventListener("click", () => umbrellaBurst(rankBtn, () => {
+    document.getElementById("rkMode").value = "total";
+    renderRanking();
+    openOverlay("ranking");
+  }));
+</script>
+</body>
+</html>
