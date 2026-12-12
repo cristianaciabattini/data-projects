@@ -53,5 +53,12 @@ Serve come base per la sezione "Learning" del README.
 - Tolto `hymym.jpg` dallo sfondo: la foto non c'è più, il browser la cercava inutilmente (errore 404). Resta il giallo.
 - Aggiunto `esc()` al nome del giocatore nel messaggio "Ready, ...?": il nome è scritto dall'utente e nel messaggio di fine partita era già protetto, qui no. Rischio basso (il nome sta solo nel browser di chi gioca), ma ora il codice è coerente.
 
-### Come l'ho trovato
-- Ho cercato nel file tutte le righe con `innerHTML` e `${...}` senza `esc(` e ho controllato a mano da dove arrivava ogni valore.
+### Come è stato trovato il problema di esc
+- Claude ha cercato nel file tutte le righe con `innerHTML` e `${...}` senza `esc(` e ha controllato da dove arrivava ogni valore.
+
+## 2026-12-12 – README
+
+### Decisioni e perché
+- Nel README dichiaro con chiarezza come ho lavorato: le idee sono tutte mie, il codice l'ha scritto Claude, io provavo nel browser e chiedevo le modifiche.
+- La sezione Learning contiene solo cose vere e che ho capito davvero, scritte in modo semplice.
+- Gli screenshot mostrano solo schermate senza foto (home e citazione), per non mettere immagini protette nel repository.
