@@ -106,3 +106,15 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - Statistiche di Streamlit disattivate: un progetto pubblico non deve inviare dati senza che chi lo usa lo sappia.
 - Screenshot dell'interfaccia senza copertine e senza dati personali.
 - Nel README dichiaro che il codice l'ha scritto Claude e che le scelte le ho fatte io, partendo dai pro e contro che Claude mi ha proposto.
+
+## 2026-12-12 – Primo audit
+
+### Cosa ho imparato
+- **Streamlit e la rete**: per impostazione predefinita l'app accetta collegamenti da qualsiasi dispositivo della stessa rete (stampava un "Network URL"). Con `address = "localhost"` nel `config.toml` ora la può aprire solo il mio computer (in ascolto su `127.0.0.1`).
+- **`.streamlit/secrets.toml`** è il file standard dove i progetti Streamlit tengono password e chiavi. Non ne ho, ma l'ho escluso nel `.gitignore` per precauzione.
+- **User-Agent**: è il "biglietto da visita" con cui un programma si presenta a un sito. Il mio scraper si presenta come `python-requests`: va bene per un sito fatto per esercitarsi e senza regole (`robots.txt` non esiste). Aggiungere un contatto vorrebbe dire mettere un mio dato personale nel codice pubblico.
+
+### Decisioni e perché
+- App solo in locale: è pensata per uso personale; anche se i dati sono pubblici, non c'è motivo di renderla visibile agli altri sulla rete.
+- Nel README ho aggiunto che il progetto dipende dal sito: se books.toscrape.com fosse offline, il database non si potrebbe creare.
+- User-Agent lasciato com'è (nessuna azione).

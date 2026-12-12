@@ -110,7 +110,7 @@ The virtual environment (`.venv/`) keeps the libraries inside this project, with
 **Configuration (optional):**
 - `PAUSE_SECONDS` in `scraper.py`: the pause between pages (default 0.5 s).
 - `ATTEMPTS` in `scraper.py`: how many times to try a page that does not answer (default 3).
-- `.streamlit/config.toml`: Streamlit settings (usage statistics turned off).
+- `.streamlit/config.toml`: Streamlit settings. The app is reachable only from this computer (`address = "localhost"`) and usage statistics are turned off.
 
 **Files:**
 
@@ -121,7 +121,7 @@ The virtual environment (`.venv/`) keeps the libraries inside this project, with
 | `app.py` | Streamlit interface |
 | `requirements.txt` | Libraries and versions |
 | `.streamlit/config.toml` | Streamlit settings |
-| `.gitignore` | Excludes `.venv/`, `__pycache__/` and `books.db` |
+| `.gitignore` | Excludes `.venv/`, `__pycache__/`, `books.db` and `.streamlit/secrets.toml` |
 | `screenshots/` | Screenshot used in this README |
 | `LEARNING_LOG.md` | My notes during the project: what I learned, decisions, problems |
 | `AUDIT.md` | Publication audit: what was checked, issues found, fixes, limitations |
@@ -150,9 +150,10 @@ What I understood:
 - **Only the data on the category pages:** the description, UPC code and number of copies are on each book's own page. Reading those would need 1000 more requests and they are not used by the interface.
 - **Availability:** all 1000 books are "In stock" on the site, so there is no availability filter.
 - **Covers are not shown:** they are covers of real books, protected by copyright. Only their link is saved in the database.
+- **Depends on the site being online:** `books.db` is not in the repository, so trying the project means running the scraper first. If books.toscrape.com is offline, the database cannot be created.
 - **Fragile by nature:** if the site changes its HTML, the scraper must be updated.
 - **Updates are manual:** the data changes only when `python scraper.py` is run again.
-- **Local only:** the interface runs on the user's computer (`localhost`) and is not published online.
+- **Local only:** the interface runs on the user's computer (`localhost`), is not published online and cannot be opened from other devices on the same network.
 - Tested only on macOS with Python 3.11 and Google Chrome.
 
 **Assistance**
