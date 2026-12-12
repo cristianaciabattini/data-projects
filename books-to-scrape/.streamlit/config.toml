@@ -1,5 +1,9 @@
 # Streamlit settings for this project
 
+[server]
+# Only this computer can open the app (by default other devices on the same network could)
+address = "localhost"
+
 [browser]
 # Do not send anonymous usage statistics to Streamlit (on by default)
 gatherUsageStats = false
