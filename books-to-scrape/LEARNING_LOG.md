@@ -64,3 +64,13 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 ### Problemi incontrati
 - Al secondo giro di prova il sito non ha risposto in tempo (`Read timed out`) e il programma si è fermato. Il database non è stato rovinato, perché i libri vengono salvati solo alla fine, quando sono stati raccolti tutti. Succede con i siti esterni: serve un modo per riprovare.
 - Il sito ha una categoria chiamata "Default" con 152 libri: è un nome del sito stesso, non un errore dello scraper.
+
+## 2026-12-12 – Riprovare se il sito non risponde
+
+### Cosa ho imparato
+- `try` / `except`: "prova a fare questo; se succede questo errore, fai quest'altro" invece di fermare il programma.
+- `get_page` ora prova fino a 3 volte, aspettando 5 e poi 10 secondi tra un tentativo e l'altro. Se anche il terzo fallisce, si ferma con l'errore (`raise`): meglio fermarsi con un messaggio chiaro che salvare dati incompleti.
+- Per provare il meccanismo senza aspettare che il sito si blocchi davvero, ho chiesto una pagina a un indirizzo che non risponde mai: ha riprovato 2 volte e poi si è fermato, come previsto.
+
+### Risultato della prova
+- Rilanciando lo scraper i libri restano 1000, con gli stessi numeri di riga (1–1000): vengono aggiornati, non duplicati. Cambia solo `scraped_at`.

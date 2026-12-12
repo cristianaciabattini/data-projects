@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://books.toscrape.com/"
 PAUSE_SECONDS = 0.5   # polite scraping: wait a little before each page
+ATTEMPTS = 3          # if the site does not answer, try again up to 3 times
 
 # The rating is written as a word in the HTML class: <p class="star-rating Two">
 RATING_WORDS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
@@ -15,7 +16,16 @@ RATING_WORDS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 
 def get_page(url):
     """Download a page and return it ready to be searched with BeautifulSoup."""
-    response = requests.get(url, timeout=10)  # give up after 10 seconds
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            response = requests.get(url, timeout=10)  # give up after 10 seconds
+            break                                     # it worked: leave the loop
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt == ATTEMPTS:
+                raise                                 # last attempt failed too: stop with the error
+            wait = attempt * 5                        # wait 5 s, then 10 s
+            print(f"  No answer from the site, trying again in {wait} seconds…")
+            time.sleep(wait)
     response.raise_for_status()               # stop with an error if the page is missing (e.g. 404)
     response.encoding = "utf-8"               # so that "£" and accents are read correctly
     return BeautifulSoup(response.text, "html.parser")
