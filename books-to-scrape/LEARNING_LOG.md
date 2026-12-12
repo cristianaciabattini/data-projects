@@ -95,3 +95,14 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 ### Problemi incontrati
 - Il grafico mostrava le categorie in ordine alfabetico: con `sort="-books"` ora va dalla più grande alla più piccola.
 - Nella tabella "#GIRLBOSS" risulta nella categoria "Add a comment": sul sito esiste davvero una categoria con questo nome (come "Default"). Sono nomi del sito demo, non errori dello scraper.
+
+## 2026-12-12 – Configurazione di Streamlit e README
+
+### Cosa ho imparato
+- Streamlit, di default, invia statistiche d'uso anonime ai suoi server (`gatherUsageStats = true`). Si disattiva con il file `.streamlit/config.toml`, che vale solo per questo progetto.
+- pandas 3 e Streamlit richiedono **Python 3.11 o più recente**: va scritto nel Setup, altrimenti chi ha un Python più vecchio non riesce a installare il progetto.
+
+### Decisioni e perché
+- Statistiche di Streamlit disattivate: un progetto pubblico non deve inviare dati senza che chi lo usa lo sappia.
+- Screenshot dell'interfaccia senza copertine e senza dati personali.
+- Nel README dichiaro che il codice l'ha scritto Claude e che le scelte le ho fatte io, partendo dai pro e contro che Claude mi ha proposto.
