@@ -33,7 +33,7 @@ I built it because I love the series and wanted to combine real data from an API
 | Show information (name, poster, rating, years, network, genres, summary) | TVmaze API, `GET /singlesearch/shows?q=How I Met Your Mother` | `fetch` when the episode guide is opened; the answer also gives the show's `id` (171) |
 | All episodes (season, number, title, date, runtime, rating, plot, picture) | TVmaze API, `GET /shows/{id}/episodes` | `fetch` with the `id` from the first request; episodes are grouped by season in JavaScript |
 | Character faces for the game and the quiz | TVmaze API, `GET /shows/{id}/cast` → `character.image.medium` | `fetch` when the page loads; each character is matched by first name ("Barney" → "Barney Stinson") and the picture is loaded directly from TVmaze's image server |
-| Quotes, quiz questions, "Legendary?" answers, slap questions | Written in the code (`QUOTES`, `QUIZ`, `TOPICS`, `SLAP_QUESTIONS`) | The 15 quotes are lines from the series; quiz, answers and questions are my own texts |
+| Quotes, quiz questions, "Legendary?" answers, slap questions | Written in the code (`QUOTES`, `QUIZ`, `TOPICS`, `SLAP_QUESTIONS`) | The 14 quotes are lines from the series; the quiz, the answers and the slap questions were written for this site |
 | Names and avatars | Typed or chosen by the user | Input boxes and buttons on the page |
 
 The TVmaze API is free, needs **no API key** and allows requests from a browser (CORS). Texts from the API are made safe before being shown: summaries arrive as HTML and are turned into plain text (`plain()`), and every value is escaped (`esc()`) before it is put into the page.
@@ -102,6 +102,8 @@ I also understood a few basic things about how the site works:
 
 On the Git side, this site was made **before I started using Git**. I learned that a file can be inside the repository folder without being saved in any commit, so I added it with one honest commit that says it was built before version control. After that I made one small commit for each change.
 
+The audit taught me that every commit records the author's e-mail address, and anyone can see it on GitHub. The first commits of this repository, made on the GitHub website, contained my personal e-mail. I replaced it in the history with the private *noreply* address that GitHub provides, sent the new history with a force push, and turned on GitHub's options that keep my e-mail private.
+
 **A challenge:** the first version used a promotional photo of the cast as background and cut the characters' faces out of it. Before publishing I realised that this photo is protected by copyright and shows the real actors, so it should not go into a public repository. Something that is fine on my own computer is not automatically fine to publish. I deleted the photo and decided to use the character pictures that TVmaze provides through its `/cast` endpoint instead. They are loaded directly from TVmaze, which its terms allow, and they are not saved in the repository. I added a credit to TVmaze next to the faces.
 
 ## Limitations and assistance
@@ -109,7 +111,7 @@ On the Git side, this site was made **before I started using Git**. I learned th
 **Limitations**
 
 - **Images:** the poster, the episode pictures and the character faces are loaded from TVmaze's image server, as TVmaze allows. They are not stored in this repository. TVmaze licenses its *data* under CC BY-SA but does not claim copyright on the images, which belong to their owners; they are used only for this non-commercial study project, with credit to TVmaze.
-- **Quotes:** the 15 quotes are short lines from the series, written in the code with the character's name; the rights belong to the series' authors.
+- **Quotes:** the 14 quotes are short lines from the series, written in the code with the character's name; the rights belong to the series' authors.
 - Without an internet connection the episode guide shows an error, the faces become yellow balls with the initial, and the fonts fall back to the browser's default fonts. The games still work.
 - **Google Fonts:** the two fonts are loaded from Google's servers, so opening the page sends the visitor's IP address to Google (as with any website that uses Google Fonts). Downloading the fonts into the project folder would avoid this; I kept it simple and chose to document it.
 - Players and the record are saved only in this browser: another browser or computer starts empty, and clearing the site data deletes them.

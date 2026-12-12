@@ -38,7 +38,7 @@ Serve come base per la sezione "Learning" del README.
 - **Riserva**: se TVmaze non risponde o manca un'immagine, resta la pallina gialla con l'iniziale.
 
 ### Problemi incontrati
-- Le coordinate del vecchio ritaglio valevano solo per la foto di gruppo. Le immagini TVmaze sono ritratti verticali (210×295): ho guardato dove sta il viso (al centro, circa a 1/3 dell'altezza) e ho usato quelle proporzioni per tutti.
+- Le coordinate del vecchio ritaglio valevano solo per la foto di gruppo. Le immagini TVmaze sono ritratti verticali (210×295): Claude ha guardato dove sta il viso (al centro, circa a 1/3 dell'altezza) e ha usato quelle proporzioni per tutti.
 
 ### Limite che resta
 - Le foto mostrano comunque gli attori e il loro copyright non è di TVmaze: lo dichiaro nel README.
@@ -62,6 +62,7 @@ Serve come base per la sezione "Learning" del README.
 - Nel README dichiaro con chiarezza come ho lavorato: le idee sono tutte mie, il codice l'ha scritto Claude, io provavo nel browser e chiedevo le modifiche.
 - La sezione Learning contiene solo cose vere e che ho capito davvero, scritte in modo semplice.
 - Gli screenshot mostrano solo schermate senza foto (home e citazione), per non mettere immagini protette nel repository.
+- Dopo il secondo audit ho aggiunto anche lo screenshot della guida agli episodi, perché è la parte che usa l'API: poster e foto degli episodi sono sostituiti da riquadri grigi solo nello screenshot, il sito non cambia.
 
 ## 2026-12-12 – Primo audit
 

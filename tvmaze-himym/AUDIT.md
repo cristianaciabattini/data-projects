@@ -32,7 +32,7 @@ The site was built before I used Git. Before the first commit I deleted a promot
 | 1 | Root `README.md` listed this project as "coming soon" | Confirmed | Root README now links to `tvmaze-himym/` |
 | 1 | Google Fonts send the visitor's IP address to Google | Possible concern | Documented in the README *Limitations* |
 | 1 | Images (poster, episodes, character faces) come from TVmaze, but their copyright belongs to their owners | Possible concern | Not stored in the repository; hotlinking is allowed by TVmaze; credited and documented in the README |
-| 1 | 15 short quotes from the series in the code | Possible concern | Attributed to the character and documented in the README |
+| 1 | 14 short quotes from the series in the code | Possible concern | Attributed to the character and documented in the README |
 | 1 | TVmaze data is CC BY-SA (ShareAlike) | Possible concern | The site shows the data live and does not redistribute a copy; noted as not legally verified |
 
 Found and fixed before the audit, while preparing the site: a leftover reference to the deleted photo in the page background, and one place where a player name was inserted into the page without escaping (`esc()`). Each fix has its own commit.
