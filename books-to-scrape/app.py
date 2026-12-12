@@ -61,6 +61,6 @@ st.download_button(
 )
 
 # ---------- Chart ----------
-st.subheader("The 10 biggest categories")
+st.subheader("The 10 biggest categories (whole database)")
 st.bar_chart(database.count_by_category(), x="category", y="books",
              horizontal=True, sort="-books")   # "-books" = biggest first

@@ -16,7 +16,7 @@ The project has three parts, one per file:
   - a sortable table with a link to each book's page
   - three summary numbers (books found, categories, average price)
   - a button to download the results as CSV
-  - a chart of the 10 biggest categories
+  - a chart of the 10 biggest categories in the whole database
 
 ## Data collection
 
@@ -70,7 +70,7 @@ Columns of the `books` table: `id`, `title`, `category`, `price` (number), `rati
    - click a column header to sort
    - click **Open** to see the book on books.toscrape.com
 5. **Download** the filtered results with **Download these results (CSV)**.
-6. Scroll down for the chart of the 10 biggest categories.
+6. Scroll down for the chart of the 10 biggest categories (it always shows the whole database, not the filtered results).
 7. If the database is empty, the page says to run `python scraper.py` first.
 
 To stop the interface, press `Ctrl+C` in the terminal.
