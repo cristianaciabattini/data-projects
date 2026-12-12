@@ -21,3 +21,17 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - **1000 libri passando dalle 50 categorie**: le pagine delle categorie hanno già titolo, prezzo, voto, disponibilità e copertina, e in più dicono la categoria. Circa 70 pagine invece di più di 1000.
 - **Il database non va nel repository** (`*.db` nel `.gitignore`): è un file generato; nel README spiego come ricrearlo.
 - **Scraping educato**: una piccola pausa tra una pagina e l'altra, anche se il sito è fatto per esercitarsi.
+
+## 2026-12-12 – Scraper: una pagina
+
+### Cosa ho imparato
+- Per fare scraping prima si **guarda l'HTML** della pagina e si cerca dove stanno i dati: ogni libro è in un blocco `<article class="product_pod">`.
+- BeautifulSoup cerca nell'HTML: `find` trova il primo elemento, `find_all` li trova tutti, `get_text()` prende il testo.
+- Il voto non è scritto come numero ma nella **classe** dell'elemento (`star-rating Two`): un dizionario lo traduce in numero (`"Two"` → 2).
+- I dati vanno **puliti** prima di salvarli: `"£45.17"` diventa il numero `45.17`, così poi si può ordinare e filtrare.
+- I link nella pagina sono relativi (`../../../libro/index.html`): `urljoin` li trasforma in indirizzi completi.
+- `timeout=10` evita che il programma resti bloccato se il sito non risponde; `raise_for_status()` ferma il programma con un errore chiaro se la pagina non esiste.
+- `if __name__ == "__main__":` contiene codice che parte solo quando lancio il file direttamente (`python scraper.py`), non quando un altro file lo usa.
+
+### Problemi incontrati
+- Il sito dice esplicitamente che prezzi e voti sono inventati ("randomly assigned"): i dati servono per esercitarsi, non hanno significato reale.
