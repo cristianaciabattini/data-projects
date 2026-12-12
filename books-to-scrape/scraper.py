@@ -1,11 +1,13 @@
 """Collect book data from https://books.toscrape.com (a demo site made for scraping practice)."""
 
+import time
 from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://books.toscrape.com/"
+PAUSE_SECONDS = 0.5   # polite scraping: wait a little before each page
 
 # The rating is written as a word in the HTML class: <p class="star-rating Two">
 RATING_WORDS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
@@ -38,16 +40,48 @@ def parse_book(article, category, page_url):
 
 
 def parse_category_page(url):
-    """Read one page of a category and return the list of its books."""
+    """Read one page of a category and return its books and the page itself
+    (the page is needed to look for the "next" button)."""
     page = get_page(url)
     category = page.h1.get_text(strip=True)                               # e.g. "Travel"
     articles = page.find_all("article", class_="product_pod")
-    return [parse_book(article, category, url) for article in articles]
+    return [parse_book(article, category, url) for article in articles], page
 
 
-# Quick test: run "python scraper.py" to print the books of the Travel category.
+def get_categories():
+    """Read the side menu of the home page and return the 50 categories as (name, url)."""
+    page = get_page(BASE_URL)
+    # The menu is a list inside a list: the outer item is "Books" (all books),
+    # the inner items are the categories.
+    links = page.select("div.side_categories ul li ul li a")
+    return [(link.get_text(strip=True), urljoin(BASE_URL, link["href"])) for link in links]
+
+
+def parse_category(url):
+    """Read ALL the pages of a category, following the "next" button."""
+    books = []
+    while url:
+        time.sleep(PAUSE_SECONDS)
+        page_books, page = parse_category_page(url)
+        books.extend(page_books)
+        next_link = page.select_one("li.next a")                      # missing on the last page
+        url = urljoin(url, next_link["href"]) if next_link else None
+    return books
+
+
+def scrape_all_books():
+    """Collect every book of every category."""
+    categories = get_categories()
+    all_books = []
+    for number, (name, url) in enumerate(categories, start=1):
+        books = parse_category(url)
+        all_books.extend(books)
+        print(f"[{number}/{len(categories)}] {name}: {len(books)} books")
+    return all_books
+
+
+# Quick test: run "python scraper.py" to collect all the books and check the result.
 if __name__ == "__main__":
-    books = parse_category_page(BASE_URL + "catalogue/category/books/travel_2/index.html")
-    for book in books:
-        print(f'{book["rating"]}★  £{book["price"]:6.2f}  {book["availability"]:9}  {book["title"]}')
-    print(f"\n{len(books)} books found")
+    books = scrape_all_books()
+    different_links = {book["book_url"] for book in books}
+    print(f"\n{len(books)} books collected, {len(different_links)} different books")

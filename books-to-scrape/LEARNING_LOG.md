@@ -35,3 +35,14 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 
 ### Problemi incontrati
 - Il sito dice esplicitamente che prezzi e voti sono inventati ("randomly assigned"): i dati servono per esercitarsi, non hanno significato reale.
+
+## 2026-12-12 – Scraper: tutti i 1000 libri
+
+### Cosa ho imparato
+- Le 50 categorie sono nel menu laterale della homepage: una lista dentro una lista. `select("div.side_categories ul li ul li a")` usa un **selettore CSS** (come nel CSS del progetto 3) per prendere solo i link interni.
+- **Paginazione**: le categorie con più di 20 libri hanno più pagine. Il programma segue il pulsante "next" con un ciclo `while`, finché il pulsante non c'è più (ultima pagina).
+- `time.sleep(0.5)`: mezzo secondo di pausa prima di ogni pagina, per non sovraccaricare il sito.
+- Un **set** (`{...}`) tiene solo valori diversi: contando i link diversi ho verificato che non ci sono libri doppi.
+
+### Risultato della prova
+- 1000 libri raccolti, 1000 diversi, in circa 1 minuto e mezzo (circa 75 pagine).
