@@ -74,3 +74,24 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 
 ### Risultato della prova
 - Rilanciando lo scraper i libri restano 1000, con gli stessi numeri di riga (1–1000): vengono aggiornati, non duplicati. Cambia solo `scraped_at`.
+
+## 2026-12-12 – Interfaccia con Streamlit
+
+### Cosa ho imparato
+- **Streamlit** trasforma un file Python in una pagina web: si avvia con `streamlit run app.py` e si apre nel browser su `localhost`. Ogni volta che cambio un filtro, il file viene rieseguito dall'alto con i nuovi valori.
+- I **filtri** (ricerca, categoria, prezzo, voto) diventano una query SQL con `WHERE` e segnaposto `?`. Ho provato a cercare `x' OR 1=1 --` (un classico tentativo di SQL injection): trova 0 libri invece di tutti, quindi i segnaposto funzionano.
+- `LIKE '%testo%'`: cerca il testo in qualsiasi punto del titolo.
+- `GROUP BY category` + `COUNT(*)`: conta i libri per categoria (per il grafico).
+- **pandas** è la libreria delle tabelle di dati: `read_sql_query` trasforma il risultato di una query in una tabella che Streamlit sa mostrare e scaricare in CSV.
+- Le librerie cambiano: Streamlit avvisa che `use_container_width` sparirà, quindi ho usato l'opzione nuova (`width="stretch"`).
+
+### Decisioni e perché
+- Interfaccia **base + grafico + download CSV**: le soluzioni semplici bastano.
+- **Niente copertine**: sono copertine di libri veri, protette da copyright (lo stesso problema del progetto 3).
+- **Niente filtro sulla disponibilità**: tutti i 1000 libri risultano "In stock".
+- **Niente pulsante per aggiornare i dati** dalla pagina: lo scraper si lancia dal terminale, è più semplice e chiaro.
+- Se il database è vuoto, la pagina spiega cosa fare (`python scraper.py`) invece di dare errore.
+
+### Problemi incontrati
+- Il grafico mostrava le categorie in ordine alfabetico: con `sort="-books"` ora va dalla più grande alla più piccola.
+- Nella tabella "#GIRLBOSS" risulta nella categoria "Add a comment": sul sito esiste davvero una categoria con questo nome (come "Default"). Sono nomi del sito demo, non errori dello scraper.

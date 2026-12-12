@@ -4,6 +4,8 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
+import pandas as pd
+
 # books.db is created next to this file (it is excluded from Git: see .gitignore)
 DB_PATH = Path(__file__).parent / "books.db"
 
@@ -57,6 +59,55 @@ def save_books(books):
 
 
 def count_books():
-    """Return how many books are saved."""
+    """Return how many books are saved (0 if the table does not exist yet)."""
+    if not DB_PATH.exists():
+        return 0
     with connect() as db:
-        return db.execute("SELECT COUNT(*) FROM books").fetchone()[0]
+        exists = db.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'books'"
+        ).fetchone()[0]
+        return db.execute("SELECT COUNT(*) FROM books").fetchone()[0] if exists else 0
+
+
+# ---------- Reading, used by the interface (app.py) ----------
+
+def get_categories():
+    """Return the list of categories in alphabetical order."""
+    with connect() as db:
+        rows = db.execute("SELECT DISTINCT category FROM books ORDER BY category").fetchall()
+    return [row[0] for row in rows]
+
+
+def get_price_range():
+    """Return the lowest and the highest price."""
+    with connect() as db:
+        return db.execute("SELECT MIN(price), MAX(price) FROM books").fetchone()
+
+
+def search_books(title="", category=None, min_price=0, max_price=1000, min_rating=1):
+    """Return the books that match the filters, as a table (pandas DataFrame)."""
+    sql = """
+        SELECT title, category, price, rating, book_url
+        FROM books
+        WHERE title LIKE ? AND price BETWEEN ? AND ? AND rating >= ?
+    """
+    params = [f"%{title}%", min_price, max_price, min_rating]   # % means "anything before/after"
+    if category:                                                # no category = all categories
+        sql += " AND category = ?"
+        params.append(category)
+    sql += " ORDER BY title"
+    with connect() as db:
+        return pd.read_sql_query(sql, db, params=params)
+
+
+def count_by_category(limit=10):
+    """Return the categories with the most books (for the chart)."""
+    sql = """
+        SELECT category, COUNT(*) AS books
+        FROM books
+        GROUP BY category
+        ORDER BY books DESC
+        LIMIT ?
+    """
+    with connect() as db:
+        return pd.read_sql_query(sql, db, params=[limit])
