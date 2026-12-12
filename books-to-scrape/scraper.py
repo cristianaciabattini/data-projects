@@ -80,8 +80,13 @@ def scrape_all_books():
     return all_books
 
 
-# Quick test: run "python scraper.py" to collect all the books and check the result.
+# Run "python scraper.py" to collect all the books and save them in books.db
 if __name__ == "__main__":
+    import database
+
+    database.create_table()
     books = scrape_all_books()
     different_links = {book["book_url"] for book in books}
     print(f"\n{len(books)} books collected, {len(different_links)} different books")
+    database.save_books(books)
+    print(f"Saved in {database.DB_PATH.name}: {database.count_books()} books in the database")

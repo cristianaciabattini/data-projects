@@ -46,3 +46,21 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 
 ### Risultato della prova
 - 1000 libri raccolti, 1000 diversi, in circa 1 minuto e mezzo (circa 75 pagine).
+
+## 2026-12-12 – Database SQLite
+
+### Cosa ho imparato
+- **SQLite** salva tutto in un unico file (`books.db`), creato automaticamente al primo collegamento. Non servono server né password.
+- Una **tabella** è come un foglio di calcolo: una riga per libro, una colonna per ogni dato. Ogni colonna ha un tipo (`TEXT`, `INTEGER`, `REAL` = numero con la virgola).
+- `UNIQUE` su `book_url`: due righe non possono avere lo stesso link. Con `ON CONFLICT ... DO UPDATE` ("upsert") se rilancio lo scraper il libro viene aggiornato invece di essere duplicato.
+- **Segnaposto `?`**: i valori non vengono mai incollati nel testo del comando SQL, ma passati a parte. È la protezione contro la **SQL injection** (come `esc()` nel progetto 3 per l'HTML). Un titolo con l'apostrofo (*It's Only the Himalayas*) viene salvato senza problemi.
+- `scraped_at` registra quando è stato raccolto ogni libro.
+- Con il comando `sqlite3 books.db` posso interrogare il database direttamente, per esempio contare i libri per categoria.
+
+### Decisioni e perché
+- **Una sola tabella** invece di due (libri + categorie): più semplice da capire e da usare nell'interfaccia; con 1000 righe ripetere il nome della categoria non è un problema.
+- **Due file separati**: `scraper.py` raccoglie, `database.py` salva e legge. L'interfaccia userà `database.py`.
+
+### Problemi incontrati
+- Al secondo giro di prova il sito non ha risposto in tempo (`Read timed out`) e il programma si è fermato. Il database non è stato rovinato, perché i libri vengono salvati solo alla fine, quando sono stati raccolti tutti. Succede con i siti esterni: serve un modo per riprovare.
+- Il sito ha una categoria chiamata "Default" con 152 libri: è un nome del sito stesso, non un errore dello scraper.
