@@ -45,7 +45,7 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - Un **set** (`{...}`) tiene solo valori diversi: contando i link diversi ho verificato che non ci sono libri doppi.
 
 ### Risultato della prova
-- 1000 libri raccolti, 1000 diversi, in circa 1 minuto e mezzo (circa 75 pagine).
+- 1000 libri raccolti, 1000 diversi, in circa 1 minuto e mezzo (81 pagine: 1 homepage + 80 pagine di categoria).
 
 ## 2026-12-12 – Database SQLite
 

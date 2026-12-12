@@ -35,7 +35,7 @@ The project has three parts, one per file:
 
 **About the site:** books.toscrape.com is a demo website made for scraping practice. It says itself that *"Prices and ratings here were randomly assigned and have no real meaning"*. It has no `robots.txt` and needs no login or API key.
 
-**Polite scraping:** the scraper waits 0.5 seconds before each page. One full run reads about 75 pages (1 home page + 50 categories + extra pages) and takes about a minute and a half.
+**Polite scraping:** the scraper waits 0.5 seconds before each page. One full run reads 81 pages (1 home page + 80 category pages, because the bigger categories have more than one page) and takes about a minute and a half.
 
 **Errors:** if the site does not answer within 10 seconds, the scraper waits and tries again, up to 3 times (5 s, then 10 s). If a page still fails, it stops with an error and **does not save incomplete data**.
 
