@@ -107,6 +107,7 @@ On the Git side, this site was made **before I started using Git**. I learned th
 - **Images:** the poster, the episode pictures and the character faces are loaded from TVmaze's image server, as TVmaze allows. They are not stored in this repository. TVmaze licenses its *data* under CC BY-SA but does not claim copyright on the images, which belong to their owners; they are used only for this non-commercial study project, with credit to TVmaze.
 - **Quotes:** the 15 quotes are short lines from the series, written in the code with the character's name; the rights belong to the series' authors.
 - Without an internet connection the episode guide shows an error, the faces become yellow balls with the initial, and the fonts fall back to the browser's default fonts. The games still work.
+- **Google Fonts:** the two fonts are loaded from Google's servers, so opening the page sends the visitor's IP address to Google (as with any website that uses Google Fonts). Downloading the fonts into the project folder would avoid this; I kept it simple and chose to document it.
 - Players and the record are saved only in this browser: another browser or computer starts empty, and clearing the site data deletes them.
 - "Legendary?" is not intelligent: it looks for keywords in a fixed list.
 - The face crop uses the same proportions for every picture: if TVmaze changes an image, the crop may be off-centre.

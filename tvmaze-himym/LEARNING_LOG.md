@@ -62,3 +62,14 @@ Serve come base per la sezione "Learning" del README.
 - Nel README dichiaro con chiarezza come ho lavorato: le idee sono tutte mie, il codice l'ha scritto Claude, io provavo nel browser e chiedevo le modifiche.
 - La sezione Learning contiene solo cose vere e che ho capito davvero, scritte in modo semplice.
 - Gli screenshot mostrano solo schermate senza foto (home e citazione), per non mettere immagini protette nel repository.
+
+## 2026-12-12 – Primo audit
+
+### Cosa ho imparato
+- Ogni commit contiene il nome e l'**email dell'autore**, e su GitHub chiunque può vederli. I primi commit del repository, fatti dal sito di GitHub, avevano la mia email personale. Per toglierla ho **riscritto la storia** (`git filter-branch`), sostituendola con l'indirizzo privato che GitHub mi dà (*noreply*), e poi ho inviato la nuova storia a GitHub con un *force push* (un push normale viene rifiutato, perché la storia non coincide più). Riscrivere la storia cambia l'identificativo (hash) di tutti i commit.
+- Su GitHub ho attivato "Keep my email addresses private" e "Block command line pushes that expose my email", così non può più succedere.
+- **Google Fonts**: quando la pagina carica i font da Google, il browser del visitatore manda il suo indirizzo IP a Google. In Europa è considerato un tema di privacy.
+
+### Decisioni e perché
+- Email: riscrivere la storia invece di lasciarla, perché è un dato personale e il PDF chiede di toglierlo dalla storia di Git.
+- Google Fonts: li lascio, ma lo dichiaro nel README (è la soluzione più semplice).
