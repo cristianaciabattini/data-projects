@@ -37,12 +37,14 @@ The site was built before I used Git. Before the first commit I deleted a promot
 
 Found and fixed before the audit, while preparing the site: a leftover reference to the deleted photo in the page background, and one place where a player name was inserted into the page without escaping (`esc()`). Each fix has its own commit.
 
+**After run 2:** I added a screenshot of the episode guide (`screenshots/episodes.png`), the main part of the project. Checked before committing: the TVmaze images are hidden (grey boxes), it shows only TVmaze data credited in the README, and it has no metadata.
+
 ## Confirmed safe by design
 
 - **No API keys or secrets:** the TVmaze API needs no key or account.
 - **No personal data stored by the site:** players, avatars and the game record stay only in the visitor's browser (`localStorage`); nothing is sent to a server.
 - **Safe display of data:** texts from the API and names typed by users are escaped before being shown in the page.
-- **Screenshots:** only the home page and a quote, with no photos and no metadata.
+- **Screenshots:** the home page, a quote and the episode guide, with no photos and no metadata. In the episode guide screenshot the TVmaze poster and episode pictures are replaced by grey boxes.
 - **Excluded files:** the root `.gitignore` excludes macOS `.DS_Store` files. The project has no dependencies, caches, build output or local configuration, so nothing else needs excluding.
 
 ## Remaining limitations

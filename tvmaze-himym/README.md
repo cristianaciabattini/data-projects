@@ -2,11 +2,15 @@
 
 A single web page about the TV series *How I Met Your Mother*. It is the third project of the individual assignment: a solution that connects to and uses the [TVmaze API](https://www.tvmaze.com/api).
 
+![Episode guide built from the TVmaze API](screenshots/episodes.png)
+
+*Episode guide built from the TVmaze API. The show poster and the episode pictures are hidden in this screenshot (grey boxes) for copyright; on the site they are loaded from TVmaze.*
+
 ![Home page](screenshots/home.png)
 
 ![Quote of the day](screenshots/quote.png)
 
-> The screenshots show only parts of the site without photos. The episode guide and the game use images loaded from TVmaze, which I did not want to copy into this repository (see *Limitations*).
+> The screenshots contain no photos. The episode guide and the game use images loaded from TVmaze, which I did not want to copy into this repository (see *Limitations*).
 
 ## Purpose
 
