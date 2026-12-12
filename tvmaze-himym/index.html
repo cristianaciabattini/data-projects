@@ -1302,7 +1302,7 @@
     document.getElementById("arena").classList.add("show");
     document.getElementById("hud").style.visibility = "visible";
     updateHud();
-    showMsg(`<h3>Ready, <span>${S.char.name}</span>?</h3>
+    showMsg(`<h3>Ready, <span>${esc(S.char.name)}</span>?</h3>
              <p>Bricks are falling from the sky, faster and faster.<br>Don't let them reach the red line!<br><br>Move with the mouse, your finger or the ← → keys.<br>Click, tap or press space to launch.</p>`);
     cancelAnimationFrame(rafId);
     let last = performance.now();

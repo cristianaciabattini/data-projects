@@ -42,3 +42,16 @@ Serve come base per la sezione "Learning" del README.
 
 ### Limite che resta
 - Le foto mostrano comunque gli attori e il loro copyright non è di TVmaze: lo dichiaro nel README.
+
+## 2026-12-12 – Piccole correzioni
+
+### Cosa ho imparato
+- `innerHTML` legge il testo come **codice HTML**; `textContent` lo mostra come testo semplice. Se un testo scritto da un utente finisce in `innerHTML` senza essere "escapato", potrebbe inserire HTML o codice nella pagina (si chiama XSS).
+- `esc()` trasforma i caratteri speciali (`<`, `>`, `&`, `"`, `'`) in versioni innocue, così vengono mostrati e non eseguiti.
+
+### Decisioni e perché
+- Tolto `hymym.jpg` dallo sfondo: la foto non c'è più, il browser la cercava inutilmente (errore 404). Resta il giallo.
+- Aggiunto `esc()` al nome del giocatore nel messaggio "Ready, ...?": il nome è scritto dall'utente e nel messaggio di fine partita era già protetto, qui no. Rischio basso (il nome sta solo nel browser di chi gioca), ma ora il codice è coerente.
+
+### Come l'ho trovato
+- Ho cercato nel file tutte le righe con `innerHTML` e `${...}` senza `esc(` e ho controllato a mano da dove arrivava ogni valore.
