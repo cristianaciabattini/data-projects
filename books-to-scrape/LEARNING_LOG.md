@@ -42,7 +42,7 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - Le 50 categorie sono nel menu laterale della homepage: una lista dentro una lista. `select("div.side_categories ul li ul li a")` usa un **selettore CSS** (come nel CSS del progetto 3) per prendere solo i link interni.
 - **Paginazione**: le categorie con più di 20 libri hanno più pagine. Il programma segue il pulsante "next" con un ciclo `while`, finché il pulsante non c'è più (ultima pagina).
 - `time.sleep(0.5)`: mezzo secondo di pausa prima di ogni pagina, per non sovraccaricare il sito.
-- Un **set** (`{...}`) tiene solo valori diversi: contando i link diversi ho verificato che non ci sono libri doppi.
+- Un **set** (`{...}`) tiene solo valori diversi: contando i link diversi, Claude ha verificato che non ci sono libri doppi.
 
 ### Risultato della prova
 - 1000 libri raccolti, 1000 diversi, in circa 1 minuto e mezzo (81 pagine: 1 homepage + 80 pagine di categoria).
@@ -70,7 +70,7 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 ### Cosa ho imparato
 - `try` / `except`: "prova a fare questo; se succede questo errore, fai quest'altro" invece di fermare il programma.
 - `get_page` ora prova fino a 3 volte, aspettando 5 e poi 10 secondi tra un tentativo e l'altro. Se anche il terzo fallisce, si ferma con l'errore (`raise`): meglio fermarsi con un messaggio chiaro che salvare dati incompleti.
-- Per provare il meccanismo senza aspettare che il sito si blocchi davvero, ho chiesto una pagina a un indirizzo che non risponde mai: ha riprovato 2 volte e poi si è fermato, come previsto.
+- Per provare il meccanismo senza aspettare che il sito si blocchi davvero, Claude ha chiesto una pagina a un indirizzo che non risponde mai: ha riprovato 2 volte e poi si è fermato, come previsto.
 
 ### Risultato della prova
 - Rilanciando lo scraper i libri restano 1000, con gli stessi numeri di riga (1–1000): vengono aggiornati, non duplicati. Cambia solo `scraped_at`.
@@ -79,7 +79,7 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 
 ### Cosa ho imparato
 - **Streamlit** trasforma un file Python in una pagina web: si avvia con `streamlit run app.py` e si apre nel browser su `localhost`. Ogni volta che cambio un filtro, il file viene rieseguito dall'alto con i nuovi valori.
-- I **filtri** (ricerca, categoria, prezzo, voto) diventano una query SQL con `WHERE` e segnaposto `?`. Ho provato a cercare `x' OR 1=1 --` (un classico tentativo di SQL injection): trova 0 libri invece di tutti, quindi i segnaposto funzionano.
+- I **filtri** (ricerca, categoria, prezzo, voto) diventano una query SQL con `WHERE` e segnaposto `?`. Claude ha provato a cercare `x' OR 1=1 --` (un classico tentativo di SQL injection): trova 0 libri invece di tutti, quindi i segnaposto funzionano.
 - `LIKE '%testo%'`: cerca il testo in qualsiasi punto del titolo.
 - `GROUP BY category` + `COUNT(*)`: conta i libri per categoria (per il grafico).
 - **pandas** è la libreria delle tabelle di dati: `read_sql_query` trasforma il risultato di una query in una tabella che Streamlit sa mostrare e scaricare in CSV.
