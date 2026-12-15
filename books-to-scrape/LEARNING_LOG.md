@@ -180,3 +180,8 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - 15 estrazioni di fila: tutte con 4 o 5 stelle.
 - Con la ricerca "girlboss" (unico libro, 1 stella) pesca quello, e il titolo `#GIRLBOSS` è mostrato come testo normale.
 - Con una ricerca senza risultati compare il messaggio, nessun errore. Anche in euro funziona.
+
+## 2026-12-15 – Screenshot nuovo
+
+- Ho lanciato l'app nel mio browser, ho scelto gli euro, ho cliccato "Surprise me" e ho fatto lo screenshot con `Cmd+Shift+4`. Era anche la prova che tutto funziona davvero sul mio computer.
+- Gli screenshot del Mac contengono metadati nascosti (EXIF e XMP, con la nota "Screenshot"): non c'era niente di personale, ma Claude li ha tolti e ha ridotto l'immagine a 1600 pixel di larghezza (da 1,3 MB a 557 KB), per coerenza con gli altri progetti.

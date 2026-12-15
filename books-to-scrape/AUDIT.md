@@ -36,6 +36,15 @@ Publication audit of the `books-to-scrape` project before publishing it in the p
 | Final review | Search bug: `%` and `_` worked as SQL wildcards (searching `_` returned all books) | Confirmed | The search now escapes them; results checked against exact counts |
 | Final review | Wrong page count in the README (75 instead of 81), learning log sentences that described Claude's checks as mine, ambiguous chart title | Confirmed (documentation) | Corrected |
 
+**Check after the personal additions (2026-12-15):** I added prices in euros (new file `exchange.py`, Frankfurter API), a best value score and a "Surprise me" button. The audit prompt was run again on these changes:
+
+| Finding | Type | Action |
+| --- | --- | --- |
+| No keys, secrets, personal data, new dependencies or files to exclude; the only new host is `api.frankfurter.dev` (HTTPS, no key) | Clean | — |
+| The README screenshot does not show the new features | Confirmed (documentation) | New screenshot taken in my own browser; metadata removed |
+| Opening the app sends a request to the Frankfurter API, which sees the computer's IP address (as with any website) | Possible concern | Documented in the README *Limitations*; at most one request per hour; nothing else is sent |
+| Book titles shown in Markdown could be read as formatting (e.g. "#GIRLBOSS" as a heading) | Confirmed, found while building | Markdown symbols are escaped before display |
+
 ## Confirmed safe by design
 
 - **No API keys or secrets:** the site needs no login or key, and SQLite needs no user or password.
