@@ -129,3 +129,23 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 - Corretto il numero di pagine lette dallo scraper: 81, non "circa 75" (era una stima).
 - Il grafico mostra sempre tutto il database, anche quando filtro: il titolo ora lo dice, per non confondere.
 - Non ho aggiunto i nuovi tentativi per gli errori del server (codici 500): utile ma non necessario.
+
+## 2026-12-15 – Personalizzazione 1: prezzi in euro
+
+### Perché
+- Il progetto mi sembrava un po' basico e uguale a quello di tutti. L'ho trasformato in uno strumento per **scegliere cosa comprare e leggere**: prezzi in euro, "best value" e "Surprise me".
+
+### Cosa ho imparato
+- **Frankfurter** è un'API gratuita, senza chiave, con i cambi della Banca Centrale Europea (aggiornati ogni giorno lavorativo). Ora il progetto usa insieme **scraping** (per i libri) e **API** (per il cambio).
+- `@st.cache_data(ttl=3600)`: Streamlit ricorda il risultato per un'ora, così non chiede il cambio all'API a ogni clic.
+- Il database resta in sterline: l'app converte i prezzi quando li mostra, e per il filtro del prezzo fa il contrario (da euro a sterline) prima di interrogare il database.
+- Se l'API non risponde, la funzione restituisce `None` e l'app continua a funzionare in sterline con un avviso.
+
+### Decisioni e perché
+- **Il cambio non va nel database**: un cambio salvato invecchia; lo chiediamo quando si apre l'app.
+- Interruttore **£ / €** nella barra laterale: cambia tutti i prezzi (tabella, media, cursore, CSV).
+- Nel CSV la colonna del prezzo dice la valuta (`price_gbp` o `price_eur`).
+
+### Prove fatte (da Claude)
+- In euro, il filtro 20–30 € trova 168 libri: lo stesso numero calcolato direttamente sul database.
+- Con l'API irraggiungibile, l'app non dà errori: niente interruttore, avviso, prezzi in sterline.
