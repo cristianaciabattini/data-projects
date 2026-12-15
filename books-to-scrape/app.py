@@ -57,6 +57,11 @@ books = database.search_books(
 )
 books["price"] = (books["price"] * rate).round(2)   # prices in the chosen currency
 
+# Best value: how many stars you get for every 10 £ (or 10 €) you spend.
+# e.g. 5 stars at 20 £ -> 5 * 10 / 20 = 2.5 stars per 10 £
+books["value"] = (books["rating"] * 10 / books["price"]).round(2)
+books = books[["title", "category", "price", "rating", "value", "book_url"]]   # column order
+
 if rate_info:
     st.caption(f"Exchange rate: 1 £ = {rate_info[0]} € (European Central Bank, {rate_info[1]}, "
                f"via the Frankfurter API).")
@@ -68,28 +73,35 @@ col2.metric("Categories", books["category"].nunique())
 col3.metric("Average price", f"{symbol}{books['price'].mean():.2f}" if len(books) else "–")
 
 # ---------- Table ----------
-st.dataframe(
-    books,
-    hide_index=True,
-    width="stretch",
-    column_config={
-        "title": st.column_config.TextColumn("Title", width="large"),
-        "category": "Category",
-        "price": st.column_config.NumberColumn(f"Price ({symbol})", format=f"{symbol}%.2f"),
-        "rating": st.column_config.NumberColumn("Rating", format="%d ★"),
-        "book_url": st.column_config.LinkColumn("Page", display_text="Open"),
-    },
-)
+# How each column is shown (used by the main table and by the Best value table)
+columns = {
+    "title": st.column_config.TextColumn("Title", width="large"),
+    "category": "Category",
+    "price": st.column_config.NumberColumn(f"Price ({symbol})", format=f"{symbol}%.2f"),
+    "rating": st.column_config.NumberColumn("Rating", format="%d ★"),
+    "value": st.column_config.NumberColumn(f"★ per 10 {symbol}", format="%.2f",
+                                           help=f"Stars for every 10 {symbol} spent: higher = better value"),
+    "book_url": st.column_config.LinkColumn("Page", display_text="Open"),
+}
+st.dataframe(books, hide_index=True, width="stretch", column_config=columns)
 
 # ---------- Download the results ----------
+code = "eur" if symbol == "€" else "gbp"
 st.download_button(
     "⬇️ Download these results (CSV)",
-    # the price column says its currency, e.g. "price_eur"
-    data=books.rename(columns={"price": "price_" + ("eur" if symbol == "€" else "gbp")})
+    # the column names say the currency, e.g. "price_eur" and "stars_per_10_eur"
+    data=books.rename(columns={"price": f"price_{code}", "value": f"stars_per_10_{code}"})
               .to_csv(index=False).encode("utf-8"),
     file_name="books.csv",
     mime="text/csv",
 )
+
+# ---------- Best value ----------
+st.subheader("💰 Best value")
+st.caption(f"The 10 books that give the most stars for every 10 {symbol}, among the books found above. "
+           "The ranking is the same in pounds and euros; only the numbers change.")
+best = books.sort_values(["value", "price"], ascending=[False, True]).head(10)   # ties: cheaper first
+st.dataframe(best, hide_index=True, width="stretch", column_config=columns)
 
 # ---------- Chart ----------
 st.subheader("The 10 biggest categories (whole database)")

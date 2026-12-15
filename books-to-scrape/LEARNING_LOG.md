@@ -149,3 +149,19 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 ### Prove fatte (da Claude)
 - In euro, il filtro 20–30 € trova 168 libri: lo stesso numero calcolato direttamente sul database.
 - Con l'API irraggiungibile, l'app non dà errori: niente interruttore, avviso, prezzi in sterline.
+
+## 2026-12-15 – Personalizzazione 2: best value
+
+### Cosa ho imparato
+- **Best value** = `voto × 10 ÷ prezzo`: quante stelle ottengo ogni 10 £ (o 10 €) spesi. Un 5 stelle a £10 vale 5,00; un 5 stelle a £50 vale solo 1,00.
+- Il punteggio si calcola con **pandas** su tutta la colonna in una riga sola (`books["rating"] * 10 / books["price"]`), senza un ciclo libro per libro.
+- `sort_values(["value", "price"], ascending=[False, True])`: ordina dal valore più alto e, a parità, dal prezzo più basso.
+- Cambiando valuta la **classifica resta la stessa** (tutti i prezzi vengono moltiplicati per lo stesso numero), cambiano solo i numeri: in sterline il primo vale 5,00 stelle per 10 £, in euro 4,18 stelle per 10 €.
+
+### Decisioni e perché
+- La sezione "Best value" usa **i libri filtrati**: se scelgo una categoria vedo i migliori affari di quella categoria.
+- Nel CSV la colonna si chiama `stars_per_10_gbp` o `stars_per_10_eur`.
+
+### Prove fatte (da Claude)
+- I primi 3 "best value" dell'app coincidono con una query fatta direttamente sul database.
+- Stessa classifica in £ e in €; con il filtro "Mystery" sono tutti gialli; con una ricerca senza risultati nessun errore.
