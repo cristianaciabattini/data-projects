@@ -33,6 +33,8 @@ Publication audit of the `books-to-scrape` project before publishing it in the p
 | 1 | The project depends on books.toscrape.com being online, because `books.db` is not in the repository | Possible concern | Documented in the README *Limitations* |
 | 1 | The scraper uses the default `requests` User-Agent | Possible concern, no action | The site is made for scraping practice and has no `robots.txt`; adding a contact would put personal data in public code |
 | 2 | No new issues | — | All fixes verified |
+| Final review | Search bug: `%` and `_` worked as SQL wildcards (searching `_` returned all books) | Confirmed | The search now escapes them; results checked against exact counts |
+| Final review | Wrong page count in the README (75 instead of 81), learning log sentences that described Claude's checks as mine, ambiguous chart title | Confirmed (documentation) | Corrected |
 
 ## Confirmed safe by design
 
