@@ -1,9 +1,16 @@
 """Interface: browse the books saved in books.db. Start it with "streamlit run app.py"."""
 
+import re
+
 import streamlit as st
 
 import database
 import exchange
+
+
+def plain_markdown(text):
+    """Put a \\ before Markdown symbols, so a title like "#GIRLBOSS" is shown as text, not as a heading."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|>~<$:])", r"\\\1", str(text))
 
 st.set_page_config(page_title="Books to Scrape", page_icon="📚", layout="wide")
 st.title("📚 Books to Scrape")
@@ -71,6 +78,21 @@ col1, col2, col3 = st.columns(3)
 col1.metric("Books found", len(books))
 col2.metric("Categories", books["category"].nunique())
 col3.metric("Average price", f"{symbol}{books['price'].mean():.2f}" if len(books) else "–")
+
+# ---------- Surprise me: a random book among the ones found ----------
+if st.button("🎲 Surprise me"):
+    good = books[books["rating"] >= 4]              # prefer books with 4 or 5 stars
+    pool = good if len(good) else books             # if there are none, use all the books found
+    if len(pool) == 0:
+        st.info("No books match the filters: change them and try again.")
+    else:
+        pick = pool.sample(1).iloc[0]               # one random row
+        stars = "★" * int(pick["rating"]) + "☆" * (5 - int(pick["rating"]))
+        with st.container(border=True):
+            st.markdown(f"#### 🎲 {plain_markdown(pick['title'])}")
+            st.markdown(f"{plain_markdown(pick['category'])} · **{symbol}{pick['price']:.2f}** · {stars} · "
+                        f"{pick['value']:.2f} ★ per 10 {symbol}")
+            st.link_button("Open the book page", pick["book_url"])
 
 # ---------- Table ----------
 # How each column is shown (used by the main table and by the Best value table)

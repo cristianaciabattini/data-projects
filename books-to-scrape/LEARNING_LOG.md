@@ -165,3 +165,18 @@ Come lavoro: le idee e le scelte sono mie; il codice lo scrive Claude, che me lo
 ### Prove fatte (da Claude)
 - I primi 3 "best value" dell'app coincidono con una query fatta direttamente sul database.
 - Stessa classifica in £ e in €; con il filtro "Mystery" sono tutti gialli; con una ricerca senza risultati nessun errore.
+
+## 2026-12-15 – Personalizzazione 3: Surprise me
+
+### Cosa ho imparato
+- `books.sample(1)` pesca **una riga a caso** da una tabella pandas.
+- Il pulsante pesca tra i libri **filtrati** con 4–5 stelle; se non ce ne sono, tra tutti i libri filtrati; se non c'è nessun libro, mostra un messaggio invece di un errore.
+- **Markdown e caratteri speciali**: Streamlit mostra il testo in Markdown, dove `#` vuol dire "titolo", `*` "grassetto", `$` "formula". Il titolo "#GIRLBOSS" sarebbe diventato un titolo gigante. La funzione `plain_markdown` mette una `\` davanti a questi simboli: è lo stesso concetto di `esc()` nel progetto 3 e dell'escape di `%` e `_` nella ricerca SQL. Ho capito che ogni "linguaggio" (HTML, SQL, Markdown) ha i suoi caratteri speciali.
+
+### Decisioni e perché
+- Collegamento con il progetto 3: "Surprise me" richiama il "Quote of the day" del sito di How I Met Your Mother.
+
+### Prove fatte (da Claude)
+- 15 estrazioni di fila: tutte con 4 o 5 stelle.
+- Con la ricerca "girlboss" (unico libro, 1 stella) pesca quello, e il titolo `#GIRLBOSS` è mostrato come testo normale.
+- Con una ricerca senza risultati compare il messaggio, nessun errore. Anche in euro funziona.
